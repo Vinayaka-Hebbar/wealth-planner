@@ -151,7 +151,7 @@ function IncomeSourceFormFields({ source, prefill, onDone }: IncomeSourceFormFie
         <Label htmlFor="income-category">Category</Label>
         <Select value={category} onValueChange={handleCategoryChange}>
           <SelectTrigger id="income-category" className="w-full">
-            <SelectValue />
+            <SelectValue>{(value) => INCOME_CATEGORY_LABELS[value as IncomeCategory]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {INCOME_CATEGORIES.map((c) => (
@@ -167,7 +167,7 @@ function IncomeSourceFormFields({ source, prefill, onDone }: IncomeSourceFormFie
         <Label htmlFor="income-pay-type">Pay type</Label>
         <Select value={payType} onValueChange={handlePayTypeChange}>
           <SelectTrigger id="income-pay-type" className="w-full">
-            <SelectValue />
+            <SelectValue>{(value) => INCOME_PAY_TYPE_LABELS[value as IncomePayType]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {validPayTypes.map((pt) => (

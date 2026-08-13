@@ -134,7 +134,7 @@ function LiabilityFormFields({ liability, onDone }: LiabilityFormFieldsProps) {
         <Label htmlFor="loan-type">Loan type</Label>
         <Select value={type} onValueChange={handleTypeChange}>
           <SelectTrigger id="loan-type" className="w-full">
-            <SelectValue />
+            <SelectValue>{(value) => LIABILITY_TYPE_LABELS[value as LiabilityType]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {LIABILITY_TYPES.map((t) => (

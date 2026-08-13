@@ -116,7 +116,7 @@ export function CareerEntryList() {
             <CardTitle className="text-base font-medium">Growth over time</CardTitle>
             <Select value={companyFilter} onValueChange={handleCompanyFilterChange}>
               <SelectTrigger className="h-8 w-44 text-xs">
-                <SelectValue />
+                <SelectValue>{(value) => (value === ALL_COMPANIES ? "All companies" : value)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL_COMPANIES}>All companies</SelectItem>

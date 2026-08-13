@@ -149,7 +149,7 @@ function AccountFormFields({ account, onDone }: AccountFormFieldsProps) {
         <Label htmlFor="account-type">Account type</Label>
         <Select value={type} onValueChange={handleTypeChange}>
           <SelectTrigger id="account-type" className="w-full">
-            <SelectValue />
+            <SelectValue>{(value) => ACCOUNT_TYPE_LABELS[value as AccountType]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {ACCOUNT_TYPES.map((t) => (

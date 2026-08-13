@@ -88,7 +88,14 @@ export function IncomeAnalyticsTable({ sources, netWorth, unattributedAmount = 0
         </div>
         <Select value={sourceFilter} onValueChange={handleSourceFilterChange}>
           <SelectTrigger className="h-7 w-44 text-xs">
-            <SelectValue />
+            <SelectValue>
+              {(value) =>
+                value === ALL_SOURCES
+                  ? "All sources"
+                  : value === UNKNOWN_SOURCE
+                    ? "Unknown source"
+                    : sources.find((source) => source.id === value)?.name}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL_SOURCES}>All sources</SelectItem>
