@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Loader2, Sparkles, TrendingUp } from "lucide-react";
+import { unstable_rethrow } from "next/navigation";
 import { devSignInAction } from "./actions";
 import { GithubIcon, GoogleIcon } from "@/components/icons/SocialIcons";
 import { Button } from "@/components/ui/button";
@@ -110,6 +111,7 @@ export function SignInForm({ googleSignInEnabled, githubSignInEnabled, isDev }: 
     try {
       await devSignInAction();
     } catch (err) {
+      unstable_rethrow(err);
       setError(err instanceof Error ? err.message : "Dev sign-in failed.");
       setIsDevLoading(false);
     }

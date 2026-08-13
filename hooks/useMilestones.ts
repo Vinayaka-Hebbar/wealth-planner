@@ -1,4 +1,5 @@
 import * as React from "react";
+import { effectiveMonthlyContribution } from "@/lib/calculations/goal";
 import { getDynamicMilestoneAmounts, solveMilestones, type MilestoneResult } from "@/lib/calculations/milestones";
 import { DEFAULT_PF_ANNUAL_RATE } from "@/lib/constants";
 import { usePortfolioState } from "./usePortfolioState";
@@ -20,8 +21,7 @@ export function useMilestones(): MilestoneResult[] {
     const pfBalance = epfAccount?.balance ?? 0;
     const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
 
-    const unallocatedSavings = Math.max(0, monthlyIncome - monthlyExpenses);
-    const effectiveMonthlySip = monthlySip > 0 ? monthlySip : unallocatedSavings;
+    const effectiveMonthlySip = effectiveMonthlyContribution(monthlyIncome, monthlyExpenses, monthlySip);
 
     const milestoneAmounts = getDynamicMilestoneAmounts(targetAmount, effectiveMonthlySip);
 

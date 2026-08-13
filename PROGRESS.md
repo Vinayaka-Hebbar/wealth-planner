@@ -10,3 +10,8 @@
 - [ ] Stage 7 — Firebase deploy (mostly [USER] manual steps)
 
 Notes: DATABASE_URL (Neon) and GITHUB_CLIENT_ID/SECRET already supplied by user. GOOGLE creds unset (deferred, optional). Data persistence completely migrated from browser IndexedDB to Neon Postgres DB keyed per user.
+
+## Goal Card / What-If / Income Sources work (separate plan)
+- [x] Task 1 — Goal-card effective-contribution fix: lib/calculations/goal.ts's effectiveMonthlyContribution() reused across useGoalProjection/useMilestones/ProjectionStoreProvider/GoalCard; GoalExplanation now says "savings" vs "investment" depending on whether the figure is a real SIP or the unallocated-income fallback. Also fixed an unrelated bug found during verification: sign-in-form.tsx's dev-bypass handler was swallowing Next's internal NEXT_REDIRECT via try/catch — fixed with unstable_rethrow from next/navigation.
+- [ ] Task 2 — What-If panel staged/draft updates (Update button)
+- [ ] Task 3 — Income Sources feature

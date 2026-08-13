@@ -22,6 +22,16 @@ export interface GoalProjectionResult {
   status: GoalStatus;
 }
 
+/** Falls back to unallocated income (income − expenses) when no explicit SIP is set. */
+export function effectiveMonthlyContribution(
+  monthlyIncome: number,
+  monthlyExpenses: number,
+  monthlySip: number,
+): number {
+  const unallocatedSavings = Math.max(0, monthlyIncome - monthlyExpenses);
+  return monthlySip > 0 ? monthlySip : unallocatedSavings;
+}
+
 /** Maps projected-corpus / target-amount ratio to a goal status band (see GOAL_STATUS_THRESHOLDS). */
 export function goalStatusFromRatio(ratioPct: number): GoalStatus {
   if (ratioPct >= GOAL_STATUS_THRESHOLDS.onTrack) return "on-track";

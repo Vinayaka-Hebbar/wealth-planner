@@ -1,11 +1,12 @@
 import * as React from "react";
-import { projectGoal, type GoalProjectionResult } from "@/lib/calculations/goal";
+import { effectiveMonthlyContribution, projectGoal, type GoalProjectionResult } from "@/lib/calculations/goal";
 import { DEFAULT_PF_ANNUAL_RATE } from "@/lib/constants";
 import { usePortfolioState } from "./usePortfolioState";
 import { useSimulationState } from "./useSimulationState";
 
 export interface GoalProjectionWithInputs extends GoalProjectionResult {
   investedAmount: number;
+  effectiveMonthlyContribution: number;
 }
 
 export function useGoalProjection(): GoalProjectionWithInputs {
@@ -24,13 +25,12 @@ export function useGoalProjection(): GoalProjectionWithInputs {
     const pfBalance = epfAccount?.balance ?? 0;
     const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
 
-    const unallocatedSavings = Math.max(0, monthlyIncome - monthlyExpenses);
-    const effectiveMonthlyContribution = monthlySip > 0 ? monthlySip : unallocatedSavings;
+    const effective = effectiveMonthlyContribution(monthlyIncome, monthlyExpenses, monthlySip);
 
     const result = projectGoal(
       {
         currentAmount: investedAmount,
-        monthlyContribution: effectiveMonthlyContribution,
+        monthlyContribution: effective,
         annualReturnPct: investmentReturn,
         pf: {
           employeeBalance: epfAccount?.epf?.employeeBalance ?? 0,
@@ -46,7 +46,7 @@ export function useGoalProjection(): GoalProjectionWithInputs {
       targetAmount,
     );
 
-    return { ...result, investedAmount };
+    return { ...result, investedAmount, effectiveMonthlyContribution: effective };
   }, [
     goalProjectionAssets,
     epfAccount,

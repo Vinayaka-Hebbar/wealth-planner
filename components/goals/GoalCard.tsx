@@ -19,6 +19,7 @@ export function GoalCard() {
   const monthlySip = useSimulationState("monthlySip");
 
   const isGoalAchieved = projection.shortfall <= 0;
+  const isFromSavings = monthlySip <= 0;
 
   const requiredMonthly = React.useMemo(() => {
     if (isGoalAchieved) return 0;
@@ -36,10 +37,17 @@ export function GoalCard() {
     return requiredAnnualReturn({
       targetAmount: targetAmount - projection.pfCorpus,
       currentAmount: projection.investedAmount,
-      monthlyContribution: monthlySip,
+      monthlyContribution: projection.effectiveMonthlyContribution,
       months: targetDurationMonths,
     });
-  }, [isGoalAchieved, targetAmount, projection.pfCorpus, projection.investedAmount, monthlySip, targetDurationMonths]);
+  }, [
+    isGoalAchieved,
+    targetAmount,
+    projection.pfCorpus,
+    projection.investedAmount,
+    projection.effectiveMonthlyContribution,
+    targetDurationMonths,
+  ]);
 
   const percentToTarget = targetAmount > 0 ? Math.min(100, (projection.expectedCorpus / targetAmount) * 100) : 0;
 
@@ -85,9 +93,9 @@ export function GoalCard() {
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Required monthly investment</p>
+            <p className="text-xs text-muted-foreground">Required monthly contribution</p>
             <p className="font-heading text-base font-semibold">
-              <CurrencyText value={isGoalAchieved ? 0 : monthlySip + requiredMonthly} />
+              <CurrencyText value={isGoalAchieved ? 0 : projection.effectiveMonthlyContribution + requiredMonthly} />
             </p>
           </div>
           <div>
@@ -100,9 +108,10 @@ export function GoalCard() {
 
         <GoalExplanation
           projection={projection}
-          monthlySip={monthlySip}
+          monthlySip={projection.effectiveMonthlyContribution}
+          isFromSavings={isFromSavings}
           investmentReturn={investmentReturn}
-          requiredMonthly={monthlySip + requiredMonthly}
+          requiredMonthly={projection.effectiveMonthlyContribution + requiredMonthly}
         />
       </CardContent>
     </Card>

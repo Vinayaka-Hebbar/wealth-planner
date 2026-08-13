@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ProjectionStoreContext } from "@/contexts/ProjectionStoreContext";
+import { effectiveMonthlyContribution } from "@/lib/calculations/goal";
 import { buildProjectionSeries } from "@/lib/calculations/projection-series";
 import { DEFAULT_PF_ANNUAL_RATE } from "@/lib/constants";
 import { useLiabilityState } from "@/hooks/useLiabilityState";
@@ -30,8 +31,7 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
     const pfBalance = epfAccount?.balance ?? 0;
     const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
 
-    const unallocatedSavings = Math.max(0, monthlyIncome - monthlyExpenses);
-    const effectiveMonthlySip = monthlySip > 0 ? monthlySip : unallocatedSavings;
+    const effectiveMonthlySip = effectiveMonthlyContribution(monthlyIncome, monthlyExpenses, monthlySip);
 
     const series = buildProjectionSeries({
       currentInvestedAmount: investedAmount,
