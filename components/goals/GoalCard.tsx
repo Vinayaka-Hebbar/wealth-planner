@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress, ProgressTrack, ProgressIndicator } from "@/components/ui/progress";
+import { Progress } from "@/components/ui/progress";
 import { CurrencyText } from "@/components/shared/CurrencyText";
 import { useGoalProjection } from "@/hooks/useGoalProjection";
 import { useSimulationState } from "@/hooks/useSimulationState";
@@ -70,9 +70,6 @@ export function GoalCard() {
             <span className="text-sm text-muted-foreground">Projected completion</span>
             <span className="text-sm font-medium tabular-nums">{formatPercent(percentToTarget)}</span>
           </div>
-          <ProgressTrack>
-            <ProgressIndicator />
-          </ProgressTrack>
         </Progress>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
