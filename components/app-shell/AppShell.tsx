@@ -7,9 +7,10 @@ import { MobileBottomNav } from "./MobileBottomNav";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { WhatIfPanel } from "@/components/what-if/WhatIfPanel";
+import type { Session } from "@/lib/auth";
 import { useUiStore } from "@/hooks/useUiStore";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children }: { children: React.ReactNode; user?: Session["user"] }) {
   const uiStore = useUiStore();
   const handleOpenWhatIf = React.useCallback(() => uiStore.openWhatIfPanel(), [uiStore]);
 
