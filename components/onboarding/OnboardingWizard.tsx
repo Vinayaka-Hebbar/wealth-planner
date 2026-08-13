@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -67,6 +68,7 @@ const DEFAULT_VALUES: OnboardingFormValues = {
 };
 
 export function OnboardingWizard() {
+  const router = useRouter();
   const [step, setStep] = React.useState(0);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
@@ -85,28 +87,52 @@ export function OnboardingWizard() {
 
   const formValues = useWatch({ control });
 
-  const handleNext = React.useCallback(async () => {
-    const fieldsToValidate = STEP_FIELDS[step];
-    if (fieldsToValidate) {
-      const isValid = await trigger(fieldsToValidate);
-      if (!isValid) return;
-    }
-    setStep((prev) => Math.min(prev + 1, STEPS.length - 1));
-  }, [step, trigger]);
+  const handleNext = React.useCallback(
+    async (event?: React.MouseEvent) => {
+      if (event) event.preventDefault();
+      const fieldsToValidate = STEP_FIELDS[step];
+      if (fieldsToValidate) {
+        const isValid = await trigger(fieldsToValidate);
+        if (!isValid) return;
+      }
+      setStep((prev) => Math.min(prev + 1, STEPS.length - 1));
+    },
+    [step, trigger],
+  );
 
-  const handlePrev = React.useCallback(() => {
-    setSubmitError(null);
-    setStep((prev) => Math.max(prev - 1, 0));
-  }, []);
+  const handlePrev = React.useCallback(
+    (event?: React.MouseEvent) => {
+      if (event) event.preventDefault();
+      setSubmitError(null);
+      setStep((prev) => Math.max(prev - 1, 0));
+    },
+    [],
+  );
 
-  const onSubmit = React.useCallback(async (data: OnboardingFormValues) => {
-    setSubmitError(null);
-    setIsSubmitting(true);
-    try {
-      await completeOnboarding(data);
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "Failed to complete onboarding");
-      setIsSubmitting(false);
+  const onSubmit = React.useCallback(
+    async (data: OnboardingFormValues) => {
+      // Guard: only execute build when explicitly on the Review step
+      if (step !== STEPS.length - 1) return;
+
+      setSubmitError(null);
+      setIsSubmitting(true);
+
+      const res = await completeOnboarding(data);
+
+      if (res.success) {
+        router.push("/");
+        router.refresh();
+      } else {
+        setSubmitError(res.error || "Failed to complete onboarding");
+        setIsSubmitting(false);
+      }
+    },
+    [step, router],
+  );
+
+  const handleFormKeyDown = React.useCallback((event: React.KeyboardEvent<HTMLFormElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
     }
   }, []);
 
@@ -127,7 +153,7 @@ export function OnboardingWizard() {
         <Progress value={progressPct} className="h-1.5" />
       </CardHeader>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)} onKeyDown={handleFormKeyDown}>
         <CardContent className="space-y-4 min-h-[320px] flex flex-col justify-center">
           {submitError && (
             <div className="rounded-lg bg-destructive/15 p-3 text-sm text-destructive font-medium">

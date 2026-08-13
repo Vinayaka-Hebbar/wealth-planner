@@ -43,34 +43,32 @@ export async function getAccounts(): Promise<FinancialAccount[]> {
 export async function saveAccounts(inputAccounts: FinancialAccount[]): Promise<void> {
   const userId = await requireUserId();
 
-  await db.transaction(async (tx) => {
-    await tx.delete(accounts).where(eq(accounts.userId, userId));
+  await db.delete(accounts).where(eq(accounts.userId, userId));
 
-    if (inputAccounts.length > 0) {
-      await tx.insert(accounts).values(
-        inputAccounts.map((acc) => ({
-          id: acc.id || crypto.randomUUID(),
-          userId,
-          name: acc.name,
-          type: acc.type,
-          institution: acc.institution ?? null,
-          balance: acc.balance,
-          annualReturn: acc.annualReturn ?? null,
-          monthlyContribution: acc.monthlyContribution ?? null,
-          liquid: acc.liquid,
-          taxable: acc.taxable,
-          includeInNetWorth: acc.includeInNetWorth,
-          includeInGoalProjection: acc.includeInGoalProjection,
-          epfEmployeeBalance: acc.epf?.employeeBalance ?? null,
-          epfEmployerBalance: acc.epf?.employerBalance ?? null,
-          epfMonthlyEmployeeContribution: acc.epf?.monthlyEmployeeContribution ?? null,
-          epfMonthlyEmployerContribution: acc.epf?.monthlyEmployerContribution ?? null,
-          epfMonthlyEpsContribution: acc.epf?.monthlyEpsContribution ?? null,
-          epfPfAnnualRate: acc.epf?.pfAnnualRate ?? null,
-          createdAt: acc.createdAt ? new Date(acc.createdAt) : new Date(),
-          updatedAt: new Date(),
-        })),
-      );
-    }
-  });
+  if (inputAccounts.length > 0) {
+    await db.insert(accounts).values(
+      inputAccounts.map((acc) => ({
+        id: acc.id || crypto.randomUUID(),
+        userId,
+        name: acc.name,
+        type: acc.type,
+        institution: acc.institution ?? null,
+        balance: acc.balance,
+        annualReturn: acc.annualReturn ?? null,
+        monthlyContribution: acc.monthlyContribution ?? null,
+        liquid: acc.liquid,
+        taxable: acc.taxable,
+        includeInNetWorth: acc.includeInNetWorth,
+        includeInGoalProjection: acc.includeInGoalProjection,
+        epfEmployeeBalance: acc.epf?.employeeBalance ?? null,
+        epfEmployerBalance: acc.epf?.employerBalance ?? null,
+        epfMonthlyEmployeeContribution: acc.epf?.monthlyEmployeeContribution ?? null,
+        epfMonthlyEmployerContribution: acc.epf?.monthlyEmployerContribution ?? null,
+        epfMonthlyEpsContribution: acc.epf?.monthlyEpsContribution ?? null,
+        epfPfAnnualRate: acc.epf?.pfAnnualRate ?? null,
+        createdAt: acc.createdAt ? new Date(acc.createdAt) : new Date(),
+        updatedAt: new Date(),
+      })),
+    );
+  }
 }

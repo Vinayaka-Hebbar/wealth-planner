@@ -43,7 +43,7 @@ export function AllocationDonutChart({ data }: { data: AllocationDatum[] }) {
   if (!isMounted || filtered.length === 0) {
     return (
       <div className="flex aspect-square h-56 w-full max-h-56 items-center justify-center text-sm text-muted-foreground">
-        {filtered.length === 0 ? "No accounts yet" : null}
+        {data.length === 0 ? "No accounts added yet" : "Zero balance in accounts"}
       </div>
     );
   }

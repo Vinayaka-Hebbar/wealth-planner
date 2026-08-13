@@ -142,7 +142,7 @@ function AccountFormFields({ account, onDone }: AccountFormFieldsProps) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 px-4 pb-6">
       <div className="space-y-1">
         <Label htmlFor="account-name">Account name</Label>
-        <Input id="account-name" value={name} onChange={handleNameChange} required />
+        <Input id="account-name" value={name} onChange={handleNameChange} placeholder="e.g. Primary Savings Account" required />
       </div>
 
       <div className="space-y-1">
@@ -163,12 +163,23 @@ function AccountFormFields({ account, onDone }: AccountFormFieldsProps) {
 
       <div className="space-y-1">
         <Label htmlFor="account-institution">Institution</Label>
-        <Input id="account-institution" value={institution} onChange={handleInstitutionChange} />
+        <Input
+          id="account-institution"
+          value={institution}
+          onChange={handleInstitutionChange}
+          placeholder="e.g. HDFC Bank, Zerodha, EPFO, Vanguard"
+        />
       </div>
 
       <div className="space-y-1">
         <Label htmlFor="account-balance">Current balance</Label>
-        <Input id="account-balance" type="number" value={balance} onChange={handleBalanceChange} />
+        <Input
+          id="account-balance"
+          type="number"
+          value={balance || ""}
+          onChange={handleBalanceChange}
+          placeholder="e.g. 500000"
+        />
       </div>
 
       {type === "epf" ? (
@@ -181,8 +192,9 @@ function AccountFormFields({ account, onDone }: AccountFormFieldsProps) {
               id="account-return"
               type="number"
               step="0.1"
-              value={annualReturn}
+              value={annualReturn || ""}
               onChange={handleAnnualReturnChange}
+              placeholder="e.g. 7.5"
             />
           </div>
           <div className="space-y-1">
@@ -190,8 +202,9 @@ function AccountFormFields({ account, onDone }: AccountFormFieldsProps) {
             <Input
               id="account-contribution"
               type="number"
-              value={monthlyContribution}
+              value={monthlyContribution || ""}
               onChange={handleMonthlyContributionChange}
+              placeholder="e.g. 10000"
             />
           </div>
         </>

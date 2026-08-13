@@ -28,24 +28,22 @@ export async function getGoals(): Promise<InvestmentGoal[]> {
 export async function saveGoals(inputGoals: InvestmentGoal[]): Promise<void> {
   const userId = await requireUserId();
 
-  await db.transaction(async (tx) => {
-    await tx.delete(goals).where(eq(goals.userId, userId));
+  await db.delete(goals).where(eq(goals.userId, userId));
 
-    if (inputGoals.length > 0) {
-      await tx.insert(goals).values(
-        inputGoals.map((goal) => ({
-          id: goal.id || crypto.randomUUID(),
-          userId,
-          name: goal.name,
-          targetAmount: goal.targetAmount,
-          targetDate: goal.targetDate,
-          currentAmount: goal.currentAmount,
-          monthlyContribution: goal.monthlyContribution,
-          assumedAnnualReturn: goal.assumedAnnualReturn,
-          createdAt: goal.createdAt ? new Date(goal.createdAt) : new Date(),
-          updatedAt: new Date(),
-        })),
-      );
-    }
-  });
+  if (inputGoals.length > 0) {
+    await db.insert(goals).values(
+      inputGoals.map((goal) => ({
+        id: goal.id || crypto.randomUUID(),
+        userId,
+        name: goal.name,
+        targetAmount: goal.targetAmount,
+        targetDate: goal.targetDate,
+        currentAmount: goal.currentAmount,
+        monthlyContribution: goal.monthlyContribution,
+        assumedAnnualReturn: goal.assumedAnnualReturn,
+        createdAt: goal.createdAt ? new Date(goal.createdAt) : new Date(),
+        updatedAt: new Date(),
+      })),
+    );
+  }
 }
