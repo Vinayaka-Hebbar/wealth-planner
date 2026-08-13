@@ -112,3 +112,19 @@ export interface IncomeSource {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface SalaryRevision {
+  date: string;
+  monthlySalary: number;
+}
+
+export interface CareerEntry {
+  id: string;
+  company: string;
+  startDate: string;
+  endDate?: string;
+  startingMonthlySalary: number;
+  revisions: SalaryRevision[];
+  createdAt: string;
+  updatedAt: string;
+}

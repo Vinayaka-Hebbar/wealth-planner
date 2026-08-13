@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
-import { boolean, index, numeric, pgEnum, pgTable, real, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, jsonb, numeric, pgEnum, pgTable, real, text, timestamp } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
+import type { SalaryRevision } from "@/types/finance";
 
 export const accountTypeEnum = pgEnum("account_type", [
   "bank",
@@ -228,6 +229,34 @@ export const incomeSources = pgTable(
 export const incomeSourcesRelations = relations(incomeSources, ({ one }) => ({
   user: one(user, {
     fields: [incomeSources.userId],
+    references: [user.id],
+  }),
+}));
+
+export const careerEntries = pgTable(
+  "career_entries",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    company: text("company").notNull(),
+    startDate: text("start_date").notNull(),
+    endDate: text("end_date"),
+    startingMonthlySalary: numeric("starting_monthly_salary", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    revisions: jsonb("revisions").$type<SalaryRevision[]>().notNull().default([]),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("career_entries_userId_idx").on(table.userId)],
+);
+
+export const careerEntriesRelations = relations(careerEntries, ({ one }) => ({
+  user: one(user, {
+    fields: [careerEntries.userId],
     references: [user.id],
   }),
 }));

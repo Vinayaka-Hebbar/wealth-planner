@@ -1,0 +1,1 @@
+ALTER TABLE "career_entries" DROP COLUMN "annual_growth_rate";

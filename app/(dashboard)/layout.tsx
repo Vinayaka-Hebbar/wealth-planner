@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { auth } from "@/lib/auth";
 import { getAccounts } from "@/lib/db/accounts.actions";
+import { getCareerEntries } from "@/lib/db/career.actions";
 import { getGoals } from "@/lib/db/goals.actions";
 import { getIncomeSources } from "@/lib/db/income-sources.actions";
 import { getLiabilities } from "@/lib/db/liabilities.actions";
@@ -25,12 +26,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/onboarding");
   }
 
-  const [accounts, goals, settings, liabilities, incomeSources] = await Promise.all([
+  const [accounts, goals, settings, liabilities, incomeSources, careerEntries] = await Promise.all([
     getAccounts(),
     getGoals(),
     getSettings(),
     getLiabilities(),
     getIncomeSources(),
+    getCareerEntries(),
   ]);
 
   const initialData = {
@@ -39,6 +41,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     settings,
     liabilities,
     incomeSources,
+    careerEntries,
   };
 
   return (

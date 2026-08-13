@@ -1,5 +1,6 @@
 import {
   Banknote,
+  Briefcase,
   Calculator,
   CreditCard,
   LayoutDashboard,
@@ -25,6 +26,7 @@ export const NAV_LINKS: NavLink[] = [
   { href: "/liabilities", label: "Liabilities & EMIs", icon: CreditCard, primary: true },
   { href: "/goals", label: "Goals", icon: Target, primary: true },
   { href: "/income-sources", label: "Income Sources", icon: Banknote },
+  { href: "/career-growth", label: "Salary Growth", icon: Briefcase },
   { href: "/investments", label: "Investments", icon: TrendingUp },
   { href: "/projections", label: "Projections", icon: LineChart, primary: true },
   { href: "/passive-income", label: "Passive Income", icon: PiggyBank },
