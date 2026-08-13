@@ -3,7 +3,7 @@
 import * as React from "react";
 import { AllocationStoreContext } from "@/contexts/AllocationStoreContext";
 import { useDebouncedPersistence } from "@/hooks/useDebouncedPersistence";
-import { loadAllocation, saveAllocation } from "@/lib/indexeddb/persistence";
+import { getAllocation, saveAllocation } from "@/lib/db/allocation.actions";
 import { AllocationStore } from "@/stores/allocation/AllocationStore";
 import type { AllocationTarget } from "@/types/finance";
 
@@ -15,13 +15,11 @@ export function AllocationStoreProvider({ children }: { children: React.ReactNod
     const controller = new AbortController();
 
     async function load(signal: AbortSignal) {
-      const stored = await loadAllocation();
+      const stored = await getAllocation();
       if (signal.aborted) return;
 
       if (stored) {
         store.setCustom(stored);
-      } else {
-        await saveAllocation(store.select("allocation"));
       }
       store.setHydrated(true);
     }

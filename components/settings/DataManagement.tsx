@@ -3,11 +3,14 @@
 import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { usePortfolioStore } from "@/hooks/usePortfolioStore";
-import { useGoalStore } from "@/hooks/useGoalStore";
-import { useSimulationStore } from "@/hooks/useSimulationStore";
 import { useAllocationStore } from "@/hooks/useAllocationStore";
-import { clearAll } from "@/lib/indexeddb/db";
+import { useGoalStore } from "@/hooks/useGoalStore";
+import { usePortfolioStore } from "@/hooks/usePortfolioStore";
+import { useSimulationStore } from "@/hooks/useSimulationStore";
+import { saveAccounts } from "@/lib/db/accounts.actions";
+import { saveAllocation } from "@/lib/db/allocation.actions";
+import { saveGoals } from "@/lib/db/goals.actions";
+import { saveSettings } from "@/lib/db/settings.actions";
 import { demoAccounts, demoAllocation, demoGoal, demoSettings } from "@/lib/seed/demoData";
 
 export function DataManagement() {
@@ -17,7 +20,12 @@ export function DataManagement() {
   const allocationStore = useAllocationStore();
 
   const handleReset = React.useCallback(async () => {
-    await clearAll();
+    await Promise.all([
+      saveAccounts(demoAccounts),
+      saveGoals([demoGoal]),
+      saveSettings(demoSettings),
+      saveAllocation(demoAllocation),
+    ]);
     portfolioStore.setAccounts(demoAccounts);
     goalStore.setGoals([demoGoal]);
     simulationStore.setSettings(demoSettings);

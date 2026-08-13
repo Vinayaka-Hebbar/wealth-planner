@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/auth-schema";
+import { seedDemoUserData } from "@/lib/db/seedDemoUser";
 
 export async function devSignInAction(): Promise<void> {
   if (process.env.NODE_ENV === "production") {
@@ -30,6 +31,7 @@ export async function devSignInAction(): Promise<void> {
         },
         headers: reqHeaders,
       });
+      await seedDemoUserData(existingUser.id);
       redirect("/");
     } catch {
       await db.delete(user).where(eq(user.id, existingUser.id));
@@ -45,6 +47,13 @@ export async function devSignInAction(): Promise<void> {
     },
     headers: reqHeaders,
   });
+
+  const newUser = await db.query.user.findFirst({
+    where: eq(user.email, DEMO_EMAIL),
+  });
+  if (newUser) {
+    await seedDemoUserData(newUser.id);
+  }
 
   redirect("/");
 }
