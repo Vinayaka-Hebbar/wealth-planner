@@ -23,7 +23,7 @@ export function useMilestones(): MilestoneResult[] {
     const unallocatedSavings = Math.max(0, monthlyIncome - monthlyExpenses);
     const effectiveMonthlySip = monthlySip > 0 ? monthlySip : unallocatedSavings;
 
-    const milestoneAmounts = getDynamicMilestoneAmounts(targetAmount);
+    const milestoneAmounts = getDynamicMilestoneAmounts(targetAmount, effectiveMonthlySip);
 
     return solveMilestones(
       milestoneAmounts,

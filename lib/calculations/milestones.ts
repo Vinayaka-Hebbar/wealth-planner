@@ -9,32 +9,41 @@ export interface MilestoneResult {
   achieved: boolean;
 }
 
-export function getDynamicMilestoneAmounts(targetAmount: number): number[] {
-  if (!targetAmount || targetAmount >= 10_000_000) {
-    return [2_500_000, 5_000_000, 7_500_000, 10_000_000, 12_500_000, 15_000_000, 20_000_000];
-  }
+export function getDynamicMilestoneAmounts(targetAmount: number, monthlySavings = 0): number[] {
+  const minThreshold = monthlySavings > 0 ? monthlySavings * 0.1 : 0;
+  const baseMilestones: number[] = [];
 
-  if (targetAmount >= 1_000_000) {
-    return [
-      Math.round(targetAmount * 0.25),
-      Math.round(targetAmount * 0.5),
-      Math.round(targetAmount * 0.75),
-      targetAmount,
-      2_500_000,
-      5_000_000,
-      10_000_000,
+  const step25 = Math.round(targetAmount * 0.25);
+  const step50 = Math.round(targetAmount * 0.5);
+  const step75 = Math.round(targetAmount * 0.75);
+
+  if (targetAmount >= minThreshold) baseMilestones.push(targetAmount);
+  if (step25 >= minThreshold) baseMilestones.push(step25);
+  if (step50 >= minThreshold) baseMilestones.push(step50);
+  if (step75 >= minThreshold) baseMilestones.push(step75);
+
+  const maxScale = Math.max(targetAmount, monthlySavings * 12);
+  let futureMilestones: number[] = [];
+
+  if (maxScale >= 50_000_000) {
+    futureMilestones = [10_000_000, 25_000_000, 50_000_000, 100_000_000, 250_000_000, 500_000_000, 1_000_000_000];
+  } else if (maxScale >= 10_000_000) {
+    futureMilestones = [1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000, 100_000_000];
+  } else if (maxScale >= 1_000_000) {
+    futureMilestones = [100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000];
+  } else {
+    futureMilestones = [
+      Math.max(100_000, monthlySavings * 6),
+      Math.max(250_000, monthlySavings * 12),
+      Math.max(500_000, monthlySavings * 24),
+      1_000_000,
     ];
   }
 
-  return [
-    Math.round(targetAmount * 0.25),
-    Math.round(targetAmount * 0.5),
-    Math.round(targetAmount * 0.75),
-    targetAmount,
-    100_000,
-    500_000,
-    1_000_000,
-  ];
+  const allAmounts = [...baseMilestones, ...futureMilestones];
+  return Array.from(new Set(allAmounts.filter((a) => a >= minThreshold)))
+    .sort((a, b) => a - b)
+    .slice(0, 7);
 }
 
 /**
@@ -55,11 +64,19 @@ export function solveMilestones(
   const currentAmount =
     input.currentInvestedAmount + input.pf.employeeBalance + input.pf.employerBalance;
 
+  const month1Amount = series.length > 0 ? series[0].endingBalance : currentAmount;
+
   return milestoneAmounts.map((amount) => {
     const label = formatMilestoneLabel(amount);
 
-    if (currentAmount >= amount) {
-      return { amount, label, achieved: true };
+    if (currentAmount >= amount || month1Amount >= amount) {
+      return {
+        amount,
+        label,
+        achieved: true,
+        estimatedDate: series[0]?.date,
+        estimatedMonthsFromNow: 1,
+      };
     }
 
     const row = series.find((r) => r.endingBalance >= amount);

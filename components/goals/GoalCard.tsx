@@ -18,28 +18,28 @@ export function GoalCard() {
   const investmentReturn = useSimulationState("investmentReturn");
   const monthlySip = useSimulationState("monthlySip");
 
-  const requiredMonthly = React.useMemo(
-    () =>
-      requiredMonthlyContribution({
-        targetAmount,
-        currentAmount: projection.investedAmount,
-        months: targetDurationMonths,
-        annualReturnPct: investmentReturn,
-        existingRecurringFv: projection.pfCorpus,
-      }),
-    [targetAmount, targetDurationMonths, investmentReturn, projection.pfCorpus, projection.investedAmount],
-  );
+  const isGoalAchieved = projection.shortfall <= 0;
 
-  const requiredReturn = React.useMemo(
-    () =>
-      requiredAnnualReturn({
-        targetAmount: targetAmount - projection.pfCorpus,
-        currentAmount: projection.investedAmount,
-        monthlyContribution: monthlySip,
-        months: targetDurationMonths,
-      }),
-    [targetAmount, projection.pfCorpus, projection.investedAmount, monthlySip, targetDurationMonths],
-  );
+  const requiredMonthly = React.useMemo(() => {
+    if (isGoalAchieved) return 0;
+    return requiredMonthlyContribution({
+      targetAmount,
+      currentAmount: projection.investedAmount,
+      months: targetDurationMonths,
+      annualReturnPct: investmentReturn,
+      existingRecurringFv: projection.pfCorpus,
+    });
+  }, [isGoalAchieved, targetAmount, targetDurationMonths, investmentReturn, projection.pfCorpus, projection.investedAmount]);
+
+  const requiredReturn = React.useMemo(() => {
+    if (isGoalAchieved) return 0;
+    return requiredAnnualReturn({
+      targetAmount: targetAmount - projection.pfCorpus,
+      currentAmount: projection.investedAmount,
+      monthlyContribution: monthlySip,
+      months: targetDurationMonths,
+    });
+  }, [isGoalAchieved, targetAmount, projection.pfCorpus, projection.investedAmount, monthlySip, targetDurationMonths]);
 
   const percentToTarget = targetAmount > 0 ? Math.min(100, (projection.expectedCorpus / targetAmount) * 100) : 0;
 
@@ -87,13 +87,13 @@ export function GoalCard() {
           <div>
             <p className="text-xs text-muted-foreground">Required monthly investment</p>
             <p className="font-heading text-base font-semibold">
-              <CurrencyText value={monthlySip + requiredMonthly} />
+              <CurrencyText value={isGoalAchieved ? 0 : monthlySip + requiredMonthly} />
             </p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Required annual return</p>
             <p className="font-heading text-base font-semibold">
-              {requiredReturn === null ? "Not achievable" : formatPercent(requiredReturn)}
+              {isGoalAchieved ? "Achieved" : requiredReturn === null ? "Not achievable" : formatPercent(requiredReturn)}
             </p>
           </div>
         </div>
