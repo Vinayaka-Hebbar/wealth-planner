@@ -64,19 +64,11 @@ export function solveMilestones(
   const currentAmount =
     input.currentInvestedAmount + input.pf.employeeBalance + input.pf.employerBalance;
 
-  const month1Amount = series.length > 0 ? series[0].endingBalance : currentAmount;
-
   return milestoneAmounts.map((amount) => {
     const label = formatMilestoneLabel(amount);
 
-    if (currentAmount >= amount || month1Amount >= amount) {
-      return {
-        amount,
-        label,
-        achieved: true,
-        estimatedDate: series[0]?.date,
-        estimatedMonthsFromNow: 1,
-      };
+    if (currentAmount >= amount) {
+      return { amount, label, achieved: true };
     }
 
     const row = series.find((r) => r.endingBalance >= amount);
