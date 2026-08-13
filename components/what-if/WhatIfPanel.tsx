@@ -4,6 +4,7 @@ import * as React from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useDraftAssumptionChange } from "@/hooks/useDraftAssumptionChange";
+import { useIncomeState } from "@/hooks/useIncomeState";
 import { useSimulationState } from "@/hooks/useSimulationState";
 import { useSimulationStore } from "@/hooks/useSimulationStore";
 import { useUiState } from "@/hooks/useUiState";
@@ -34,7 +35,9 @@ export function WhatIfPanel() {
 function WhatIfPanelForm() {
   const simulationStore = useSimulationStore();
   const settings = useSimulationState("settings");
+  const incomeSources = useIncomeState("incomeSources");
   const [draft, setDraft] = React.useState<SimulationSettings>(settings);
+  const incomeManagedElsewhere = incomeSources.length > 0;
 
   const handleUpdate = React.useCallback(() => simulationStore.setSettings(draft), [simulationStore, draft]);
 
@@ -68,6 +71,8 @@ function WhatIfPanelForm() {
         max={1_000_000}
         step={5000}
         suffix="₹/mo"
+        disabled={incomeManagedElsewhere}
+        hint="Managed by Income Sources — edit your sources there."
       />
       <WhatIfControl
         id="whatif-expenses"

@@ -6,7 +6,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { formatINR } from "@/lib/format/currency";
 
-const COLORS = [
+export const ALLOCATION_CHART_COLORS = [
   "var(--chart-1)",
   "var(--chart-2)",
   "var(--chart-3)",
@@ -30,7 +30,7 @@ export function AllocationDonutChart({ data }: { data: AllocationDatum[] }) {
   const config: ChartConfig = React.useMemo(() => {
     const cfg: ChartConfig = {};
     filtered.forEach((d, i) => {
-      cfg[d.name] = { label: d.name, color: COLORS[i % COLORS.length] };
+      cfg[d.name] = { label: d.name, color: ALLOCATION_CHART_COLORS[i % ALLOCATION_CHART_COLORS.length] };
     });
     return cfg;
   }, [filtered]);
@@ -54,7 +54,7 @@ export function AllocationDonutChart({ data }: { data: AllocationDatum[] }) {
         <ChartTooltip content={tooltipContent} />
         <Pie data={filtered} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} strokeWidth={2}>
           {filtered.map((entry, index) => (
-            <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+            <Cell key={entry.name} fill={ALLOCATION_CHART_COLORS[index % ALLOCATION_CHART_COLORS.length]} />
           ))}
         </Pie>
       </PieChart>

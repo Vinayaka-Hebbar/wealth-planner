@@ -70,3 +70,21 @@ export const LIABILITY_TYPE_LABELS: Record<string, string> = {
   education_loan: "Education Loan",
   other: "Other Loan",
 };
+
+export const INCOME_CATEGORY_LABELS: Record<string, string> = {
+  salary: "Salary",
+  freelance: "Freelance",
+  passive: "Passive Income",
+};
+
+export const INCOME_PAY_TYPE_LABELS: Record<string, string> = {
+  fixed: "Fixed monthly amount",
+  hourly: "Hourly rate",
+  "portfolio-linked": "Auto-calculated from portfolio",
+};
+
+export const INCOME_PAY_TYPES_BY_CATEGORY: Record<string, string[]> = {
+  salary: ["fixed", "hourly"],
+  freelance: ["fixed", "hourly"],
+  passive: ["fixed", "portfolio-linked"],
+};

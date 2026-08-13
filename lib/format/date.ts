@@ -20,3 +20,7 @@ export function monthsBetweenNowAnd(targetDate: string): number {
 export function formatMonthYear(iso: string): string {
   return format(new Date(iso), "MMMM yyyy");
 }
+
+export function yearLabel(startDate: string, yearIndex: number): string {
+  return format(addMonths(new Date(startDate), (yearIndex - 1) * 12), "yyyy");
+}

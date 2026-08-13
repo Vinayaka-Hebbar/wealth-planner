@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app-shell/AppShell";
 import { auth } from "@/lib/auth";
 import { getAccounts } from "@/lib/db/accounts.actions";
 import { getGoals } from "@/lib/db/goals.actions";
+import { getIncomeSources } from "@/lib/db/income-sources.actions";
 import { getLiabilities } from "@/lib/db/liabilities.actions";
 import { hasFinancialData } from "@/lib/db/seed-demo-user";
 import { getSettings } from "@/lib/db/settings.actions";
@@ -24,11 +25,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/onboarding");
   }
 
-  const [accounts, goals, settings, liabilities] = await Promise.all([
+  const [accounts, goals, settings, liabilities, incomeSources] = await Promise.all([
     getAccounts(),
     getGoals(),
     getSettings(),
     getLiabilities(),
+    getIncomeSources(),
   ]);
 
   const initialData = {
@@ -36,6 +38,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     goals,
     settings,
     liabilities,
+    incomeSources,
   };
 
   return (

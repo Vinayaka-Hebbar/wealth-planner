@@ -197,3 +197,37 @@ export const liabilitiesRelations = relations(liabilities, ({ one }) => ({
     references: [user.id],
   }),
 }));
+
+export const incomeCategoryEnum = pgEnum("income_category", ["salary", "freelance", "passive"]);
+export const incomePayTypeEnum = pgEnum("income_pay_type", ["fixed", "hourly", "portfolio-linked"]);
+
+export const incomeSources = pgTable(
+  "income_sources",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    category: incomeCategoryEnum("category").notNull(),
+    payType: incomePayTypeEnum("pay_type").notNull(),
+    fixedMonthlyAmount: numeric("fixed_monthly_amount", { precision: 12, scale: 2, mode: "number" }),
+    hourlyRate: numeric("hourly_rate", { precision: 10, scale: 2, mode: "number" }),
+    hoursPerMonth: real("hours_per_month"),
+    annualGrowthRate: real("annual_growth_rate").notNull(),
+    portfolioWithdrawalRatePct: real("portfolio_withdrawal_rate_pct"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("income_sources_userId_idx").on(table.userId)],
+);
+
+export const incomeSourcesRelations = relations(incomeSources, ({ one }) => ({
+  user: one(user, {
+    fields: [incomeSources.userId],
+    references: [user.id],
+  }),
+}));

@@ -95,3 +95,20 @@ export interface LoanLiability {
   createdAt: string;
   updatedAt: string;
 }
+
+export type IncomeCategory = "salary" | "freelance" | "passive";
+export type IncomePayType = "fixed" | "hourly" | "portfolio-linked";
+
+export interface IncomeSource {
+  id: string;
+  name: string;
+  category: IncomeCategory;
+  payType: IncomePayType;
+  fixedMonthlyAmount?: number;
+  hourlyRate?: number;
+  hoursPerMonth?: number;
+  annualGrowthRate: number;
+  portfolioWithdrawalRatePct?: number;
+  createdAt: string;
+  updatedAt: string;
+}

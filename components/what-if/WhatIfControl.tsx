@@ -14,9 +14,22 @@ interface WhatIfControlProps {
   max: number;
   step?: number;
   suffix?: string;
+  disabled?: boolean;
+  hint?: string;
 }
 
-export function WhatIfControl({ id, label, value, onChange, min, max, step = 1, suffix }: WhatIfControlProps) {
+export function WhatIfControl({
+  id,
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  suffix,
+  disabled = false,
+  hint,
+}: WhatIfControlProps) {
   const handleInputChange = React.useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => onChange(Number(event.target.value)),
     [onChange],
@@ -34,11 +47,19 @@ export function WhatIfControl({ id, label, value, onChange, min, max, step = 1, 
           {label}
         </Label>
         <div className="flex items-center gap-1">
-          <Input id={id} type="number" value={value} onChange={handleInputChange} className="h-7 w-24 text-right" />
+          <Input
+            id={id}
+            type="number"
+            value={value}
+            onChange={handleInputChange}
+            disabled={disabled}
+            className="h-7 w-24 text-right"
+          />
           {suffix && <span className="text-xs text-muted-foreground">{suffix}</span>}
         </div>
       </div>
-      <Slider value={[value]} onValueChange={handleSliderChange} min={min} max={max} step={step} />
+      <Slider value={[value]} onValueChange={handleSliderChange} min={min} max={max} step={step} disabled={disabled} />
+      {disabled && hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
