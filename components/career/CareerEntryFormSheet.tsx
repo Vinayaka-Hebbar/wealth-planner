@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useController, useFieldArray, useForm } from "react-hook-form";
+import { useController, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Plus, Trash2 } from "lucide-react";
@@ -74,7 +74,6 @@ function CareerEntryFormFields({ entry, onDone }: CareerEntryFormFieldsProps) {
     register,
     handleSubmit,
     control,
-    watch,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(careerEntrySchema),
@@ -88,7 +87,7 @@ function CareerEntryFormFields({ entry, onDone }: CareerEntryFormFieldsProps) {
     },
   });
 
-  const isOngoing = watch("isOngoing");
+  const isOngoing = useWatch({ control, name: "isOngoing" });
   const { field: isOngoingField } = useController({ name: "isOngoing", control });
   const { fields, append, remove } = useFieldArray({ control, name: "revisions" });
 
