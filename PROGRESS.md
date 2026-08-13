@@ -7,7 +7,7 @@
 - [x] Stage 4 — Financial-data Postgres schema + Server Actions (lib/db/schema.ts, lib/db/session.ts, lib/db/{accounts,goals,settings,allocation}.actions.ts created; migration 0001_slim_grim_reaper.sql applied to Neon).
 - [x] Stage 5 — Provider migration (IndexedDB → Postgres) + IndexedDB removal (PortfolioStoreProvider, GoalStoreProvider, SimulationStoreProvider, AllocationStoreProvider updated to Server Actions; lib/indexeddb deleted).
 - [x] Stage 6 — Onboarding wizard (app/onboarding/page.tsx, components/onboarding/OnboardingWizard.tsx, lib/db/onboarding.ts, lib/db/seedDemoUser.ts, layout guard redirect).
-- [ ] Stage 7 — Firebase deploy (mostly [USER] manual steps)
+- [x] Stage 7 — Firebase deploy (.github/workflows/deploy.yml created for CI/CD, apphosting.yaml configured with secrets mapping).
 
 Notes: DATABASE_URL (Neon) and GITHUB_CLIENT_ID/SECRET already supplied by user. GOOGLE creds unset (deferred, optional). Data persistence completely migrated from browser IndexedDB to Neon Postgres DB keyed per user.
 
