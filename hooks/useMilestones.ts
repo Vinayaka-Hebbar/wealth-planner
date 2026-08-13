@@ -23,7 +23,11 @@ export function useMilestones(): MilestoneResult[] {
 
     const effectiveMonthlySip = effectiveMonthlyContribution(monthlyIncome, monthlyExpenses, monthlySip);
 
-    const milestoneAmounts = getDynamicMilestoneAmounts(targetAmount, effectiveMonthlySip);
+    const milestoneAmounts = getDynamicMilestoneAmounts(
+      targetAmount,
+      effectiveMonthlySip,
+      goalProjectionAssets,
+    );
 
     return solveMilestones(
       milestoneAmounts,

@@ -9,41 +9,72 @@ export interface MilestoneResult {
   achieved: boolean;
 }
 
-export function getDynamicMilestoneAmounts(targetAmount: number, monthlySavings = 0): number[] {
-  const minThreshold = monthlySavings > 0 ? monthlySavings * 0.1 : 0;
-  const baseMilestones: number[] = [];
+/**
+ * Computes dynamic milestone amounts dynamically relative to current net worth,
+ * monthly savings capacity, and target amount.
+ */
+export function getDynamicMilestoneAmounts(
+  targetAmount: number,
+  monthlySavings = 0,
+  currentAmount = 0,
+): number[] {
+  const milestoneSet = new Set<number>();
 
-  const step25 = Math.round(targetAmount * 0.25);
-  const step50 = Math.round(targetAmount * 0.5);
-  const step75 = Math.round(targetAmount * 0.75);
-
-  if (targetAmount >= minThreshold) baseMilestones.push(targetAmount);
-  if (step25 >= minThreshold) baseMilestones.push(step25);
-  if (step50 >= minThreshold) baseMilestones.push(step50);
-  if (step75 >= minThreshold) baseMilestones.push(step75);
-
-  const maxScale = Math.max(targetAmount, monthlySavings * 12);
-  let futureMilestones: number[] = [];
-
-  if (maxScale >= 50_000_000) {
-    futureMilestones = [10_000_000, 25_000_000, 50_000_000, 100_000_000, 250_000_000, 500_000_000, 1_000_000_000];
-  } else if (maxScale >= 10_000_000) {
-    futureMilestones = [1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000, 100_000_000];
-  } else if (maxScale >= 1_000_000) {
-    futureMilestones = [100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000];
-  } else {
-    futureMilestones = [
-      Math.max(100_000, monthlySavings * 6),
-      Math.max(250_000, monthlySavings * 12),
-      Math.max(500_000, monthlySavings * 24),
-      1_000_000,
-    ];
+  if (targetAmount > 0) {
+    milestoneSet.add(targetAmount);
   }
 
-  const allAmounts = [...baseMilestones, ...futureMilestones];
-  return Array.from(new Set(allAmounts.filter((a) => a >= minThreshold)))
-    .sort((a, b) => a - b)
-    .slice(0, 7);
+  // Intermediate milestones between currentAmount and targetAmount
+  const remainingGap = targetAmount - currentAmount;
+  if (remainingGap > 0) {
+    [0.25, 0.5, 0.75].forEach((pct) => {
+      const step = roundToCleanMilestone(currentAmount + remainingGap * pct);
+      if (step > currentAmount) {
+        milestoneSet.add(step);
+      }
+    });
+  } else {
+    // If target is already reached, generate steps below target
+    [0.25, 0.5, 0.75].forEach((pct) => {
+      const step = roundToCleanMilestone(targetAmount * pct);
+      if (step > 0) milestoneSet.add(step);
+    });
+  }
+
+  // Savings accumulation milestones based on monthly savings rate
+  if (monthlySavings > 0) {
+    [6, 12, 24].forEach((months) => {
+      const savingsStep = roundToCleanMilestone(currentAmount + monthlySavings * months);
+      if (savingsStep > currentAmount) {
+        milestoneSet.add(savingsStep);
+      }
+    });
+  }
+
+  // Future milestones beyond targetAmount
+  if (targetAmount > 0) {
+    [1.5, 2.0, 3.0, 5.0, 10.0].forEach((multiplier) => {
+      milestoneSet.add(roundToCleanMilestone(targetAmount * multiplier));
+    });
+  }
+
+  const sorted = Array.from(milestoneSet).sort((a, b) => a - b);
+
+  // Keep milestones starting from near or above current balance
+  const futureOrTarget = sorted.filter((amt) => amt >= currentAmount * 0.9 || amt === targetAmount);
+
+  if (futureOrTarget.length >= 7) {
+    return futureOrTarget.slice(0, 7);
+  }
+
+  return sorted.slice(0, 7);
+}
+
+function roundToCleanMilestone(val: number): number {
+  if (val >= 10_000_000) return Math.round(val / 2_500_000) * 2_500_000;
+  if (val >= 1_000_000) return Math.round(val / 250_000) * 250_000;
+  if (val >= 100_000) return Math.round(val / 25_000) * 25_000;
+  return Math.round(val / 5_000) * 5_000;
 }
 
 /**
