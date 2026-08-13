@@ -11,6 +11,8 @@ export interface GoalProjectionWithInputs extends GoalProjectionResult {
 export function useGoalProjection(): GoalProjectionWithInputs {
   const goalProjectionAssets = usePortfolioState("goalProjectionAssets");
   const epfAccount = usePortfolioState("epfAccount");
+  const monthlyIncome = useSimulationState("monthlyIncome");
+  const monthlyExpenses = useSimulationState("monthlyExpenses");
   const monthlySip = useSimulationState("monthlySip");
   const investmentReturn = useSimulationState("investmentReturn");
   const targetAmount = useSimulationState("targetAmount");
@@ -22,10 +24,13 @@ export function useGoalProjection(): GoalProjectionWithInputs {
     const pfBalance = epfAccount?.balance ?? 0;
     const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
 
+    const unallocatedSavings = Math.max(0, monthlyIncome - monthlyExpenses);
+    const effectiveMonthlyContribution = monthlySip > 0 ? monthlySip : unallocatedSavings;
+
     const result = projectGoal(
       {
         currentAmount: investedAmount,
-        monthlyContribution: monthlySip,
+        monthlyContribution: effectiveMonthlyContribution,
         annualReturnPct: investmentReturn,
         pf: {
           employeeBalance: epfAccount?.epf?.employeeBalance ?? 0,
@@ -45,6 +50,8 @@ export function useGoalProjection(): GoalProjectionWithInputs {
   }, [
     goalProjectionAssets,
     epfAccount,
+    monthlyIncome,
+    monthlyExpenses,
     monthlySip,
     investmentReturn,
     targetAmount,

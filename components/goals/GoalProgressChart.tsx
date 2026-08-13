@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Area, AreaChart, CartesianGrid, Line, ReferenceLine, XAxis, YAxis } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatINRCompact } from "@/lib/format/currency";
@@ -35,8 +35,43 @@ function formatCurrencyTick(value: number) {
   return formatINRCompact(value);
 }
 
-function formatTooltipValue(value: unknown) {
-  return formatINRCompact(Number(value ?? 0));
+interface TooltipPayloadItem {
+  name: string;
+  value: number;
+  color: string;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: TooltipPayloadItem[];
+  label?: number;
+}
+
+function CustomChartTooltip({ active, payload, label }: CustomTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+
+  return (
+    <div className="rounded-lg border bg-background px-3 py-2 text-xs shadow-md space-y-1.5 min-w-48">
+      <p className="font-medium text-muted-foreground pb-1 border-b">Month {label}</p>
+      <div className="space-y-1">
+        {payload.map((entry) => {
+          const key = String(entry.name);
+          const nameLabel = chartConfig[key as keyof typeof chartConfig]?.label ?? key;
+          return (
+            <div key={key} className="flex items-center justify-between gap-3">
+              <span className="text-muted-foreground flex items-center gap-1.5">
+                <span className="size-2 rounded-full shrink-0" style={{ backgroundColor: entry.color }} />
+                {nameLabel}:
+              </span>
+              <span className="font-semibold tabular-nums text-foreground">
+                {formatINRCompact(Number(entry.value ?? 0))}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export function GoalProgressChart() {
@@ -72,10 +107,10 @@ export function GoalProgressChart() {
     return rows;
   }, [series]);
 
-  const tooltipContent = React.useMemo(
-    () => <ChartTooltipContent formatter={formatTooltipValue} />,
-    [],
-  );
+  const yMax = React.useMemo(() => {
+    const maxData = Math.max(0, ...chartData.map((d) => d.total));
+    return Math.max(targetAmount, maxData);
+  }, [targetAmount, chartData]);
 
   if (!isMounted) {
     return <div className="h-80 w-full rounded-lg bg-muted/20 animate-pulse" />;
@@ -101,8 +136,14 @@ export function GoalProgressChart() {
         <AreaChart data={chartData} margin={{ left: 8, right: 8, top: 8, bottom: 0 }}>
           <CartesianGrid vertical={false} />
           <XAxis dataKey="month" tickFormatter={formatMonthTick} tickLine={false} axisLine={false} minTickGap={24} />
-          <YAxis tickFormatter={formatCurrencyTick} tickLine={false} axisLine={false} width={56} />
-          <ChartTooltip content={tooltipContent} />
+          <YAxis
+            domain={[0, yMax > 0 ? yMax : 1000]}
+            tickFormatter={formatCurrencyTick}
+            tickLine={false}
+            axisLine={false}
+            width={56}
+          />
+          <ChartTooltip content={<CustomChartTooltip />} />
           {visibleLines.contributions && (
             <Area
               type="monotone"

@@ -66,7 +66,7 @@ export class LiabilityStore extends ReactStore<
 function createInitialState(initialState?: Partial<LiabilityState>): LiabilityState {
   return {
     liabilities: [],
-    hydrated: false,
+    hydrated: Boolean(initialState?.hydrated ?? (initialState?.liabilities && initialState.liabilities.length > 0)),
     ...initialState,
   };
 }

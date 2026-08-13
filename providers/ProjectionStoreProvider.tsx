@@ -17,6 +17,8 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
   const goalProjectionAssets = usePortfolioState("goalProjectionAssets");
   const epfAccount = usePortfolioState("epfAccount");
   const liabilities = useLiabilityState("liabilities");
+  const monthlyIncome = useSimulationState("monthlyIncome");
+  const monthlyExpenses = useSimulationState("monthlyExpenses");
   const monthlySip = useSimulationState("monthlySip");
   const investmentReturn = useSimulationState("investmentReturn");
   const targetAmount = useSimulationState("targetAmount");
@@ -28,9 +30,12 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
     const pfBalance = epfAccount?.balance ?? 0;
     const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
 
+    const unallocatedSavings = Math.max(0, monthlyIncome - monthlyExpenses);
+    const effectiveMonthlySip = monthlySip > 0 ? monthlySip : unallocatedSavings;
+
     const series = buildProjectionSeries({
       currentInvestedAmount: investedAmount,
-      monthlySip,
+      monthlySip: effectiveMonthlySip,
       annualReturnPct: investmentReturn,
       annualSipStepUpPct: 0,
       pf: {
@@ -55,6 +60,8 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
     goalProjectionAssets,
     epfAccount,
     liabilities,
+    monthlyIncome,
+    monthlyExpenses,
     monthlySip,
     investmentReturn,
     targetAmount,

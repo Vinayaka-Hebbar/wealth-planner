@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -68,7 +67,6 @@ const DEFAULT_VALUES: OnboardingFormValues = {
 };
 
 export function OnboardingWizard() {
-  const router = useRouter();
   const [step, setStep] = React.useState(0);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
@@ -120,14 +118,14 @@ export function OnboardingWizard() {
       const res = await completeOnboarding(data);
 
       if (res.success) {
-        router.push("/");
-        router.refresh();
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = "/";
       } else {
         setSubmitError(res.error || "Failed to complete onboarding");
         setIsSubmitting(false);
       }
     },
-    [step, router],
+    [step],
   );
 
   const handleFormKeyDown = React.useCallback((event: React.KeyboardEvent<HTMLFormElement>) => {

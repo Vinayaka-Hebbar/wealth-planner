@@ -2,7 +2,12 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { auth } from "@/lib/auth";
+import { getAccounts } from "@/lib/db/accounts.actions";
+import { getGoals } from "@/lib/db/goals.actions";
+import { getLiabilities } from "@/lib/db/liabilities.actions";
 import { hasFinancialData } from "@/lib/db/seed-demo-user";
+import { getSettings } from "@/lib/db/settings.actions";
+import { AppStoreProvider } from "@/providers/AppStoreProvider";
 import { UiStoreProvider } from "@/providers/UiStoreProvider";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -19,9 +24,25 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/onboarding");
   }
 
+  const [accounts, goals, settings, liabilities] = await Promise.all([
+    getAccounts(),
+    getGoals(),
+    getSettings(),
+    getLiabilities(),
+  ]);
+
+  const initialData = {
+    accounts,
+    goals,
+    settings,
+    liabilities,
+  };
+
   return (
     <UiStoreProvider>
-      <AppShell user={session.user}>{children}</AppShell>
+      <AppStoreProvider initialData={initialData}>
+        <AppShell user={session.user}>{children}</AppShell>
+      </AppStoreProvider>
     </UiStoreProvider>
   );
 }

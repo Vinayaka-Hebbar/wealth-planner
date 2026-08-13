@@ -8,6 +8,7 @@ import { useSimulationState } from "@/hooks/useSimulationState";
 import { useSimulationStore } from "@/hooks/useSimulationStore";
 import { useUiState } from "@/hooks/useUiState";
 import { useUiStore } from "@/hooks/useUiStore";
+import { getSettings } from "@/lib/db/settings.actions";
 import { WhatIfControl } from "./WhatIfControl";
 
 export function WhatIfPanel() {
@@ -17,7 +18,13 @@ export function WhatIfPanel() {
   const settings = useSimulationState("settings");
 
   const handleOpenChange = React.useCallback((o: boolean) => uiStore.setWhatIfPanelOpen(o), [uiStore]);
-  const handleReset = React.useCallback(() => simulationStore.resetToDefaults(), [simulationStore]);
+
+  const handleReset = React.useCallback(async () => {
+    const saved = await getSettings();
+    if (saved) {
+      simulationStore.setSettings(saved);
+    }
+  }, [simulationStore]);
 
   const handleIncomeChange = useSimulationAssumptionChange("monthlyIncome");
   const handleExpensesChange = useSimulationAssumptionChange("monthlyExpenses");
@@ -152,7 +159,7 @@ export function WhatIfPanel() {
             suffix="months"
           />
           <Button variant="outline" onClick={handleReset}>
-            Reset to demo defaults
+            Reset What-If adjustments
           </Button>
         </div>
       </SheetContent>

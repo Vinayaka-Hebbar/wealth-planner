@@ -18,7 +18,8 @@ export function OverviewStats() {
   const goal = useGoalProjection();
 
   const emergencyMonths = monthlyExpenses > 0 ? liquidNetWorth / monthlyExpenses : 0;
-  const goalCompletionPct = Math.min(100, (goal.expectedCorpus / goal.targetAmount) * 100);
+  const goalCompletionPct =
+    goal.targetAmount > 0 ? Math.min(100, (goal.expectedCorpus / goal.targetAmount) * 100) : 0;
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

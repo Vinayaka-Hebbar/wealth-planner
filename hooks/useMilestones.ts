@@ -1,27 +1,35 @@
 import * as React from "react";
-import { solveMilestones, type MilestoneResult } from "@/lib/calculations/milestones";
-import { DEFAULT_PF_ANNUAL_RATE, MILESTONE_AMOUNTS } from "@/lib/constants";
+import { getDynamicMilestoneAmounts, solveMilestones, type MilestoneResult } from "@/lib/calculations/milestones";
+import { DEFAULT_PF_ANNUAL_RATE } from "@/lib/constants";
 import { usePortfolioState } from "./usePortfolioState";
 import { useSimulationState } from "./useSimulationState";
 
 export function useMilestones(): MilestoneResult[] {
   const goalProjectionAssets = usePortfolioState("goalProjectionAssets");
   const epfAccount = usePortfolioState("epfAccount");
+  const monthlyIncome = useSimulationState("monthlyIncome");
+  const monthlyExpenses = useSimulationState("monthlyExpenses");
   const monthlySip = useSimulationState("monthlySip");
   const investmentReturn = useSimulationState("investmentReturn");
   const pfMonthlyContribution = useSimulationState("pfMonthlyContribution");
   const pfAnnualRate = useSimulationState("pfAnnualRate");
   const targetDurationMonths = useSimulationState("targetDurationMonths");
+  const targetAmount = useSimulationState("targetAmount");
 
   return React.useMemo(() => {
     const pfBalance = epfAccount?.balance ?? 0;
     const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
 
+    const unallocatedSavings = Math.max(0, monthlyIncome - monthlyExpenses);
+    const effectiveMonthlySip = monthlySip > 0 ? monthlySip : unallocatedSavings;
+
+    const milestoneAmounts = getDynamicMilestoneAmounts(targetAmount);
+
     return solveMilestones(
-      MILESTONE_AMOUNTS,
+      milestoneAmounts,
       {
         currentInvestedAmount: investedAmount,
-        monthlySip,
+        monthlySip: effectiveMonthlySip,
         annualReturnPct: investmentReturn,
         annualSipStepUpPct: 0,
         pf: {
@@ -35,15 +43,18 @@ export function useMilestones(): MilestoneResult[] {
         },
         startDate: new Date().toISOString(),
       },
-      targetDurationMonths,
+      Math.max(240, targetDurationMonths),
     );
   }, [
     goalProjectionAssets,
     epfAccount,
+    monthlyIncome,
+    monthlyExpenses,
     monthlySip,
     investmentReturn,
     pfMonthlyContribution,
     pfAnnualRate,
     targetDurationMonths,
+    targetAmount,
   ]);
 }

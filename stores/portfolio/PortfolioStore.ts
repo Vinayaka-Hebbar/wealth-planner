@@ -75,7 +75,7 @@ export class PortfolioStore extends ReactStore<
 function createInitialState(initialState?: Partial<PortfolioState>): PortfolioState {
   return {
     accounts: [],
-    hydrated: false,
+    hydrated: Boolean(initialState?.hydrated ?? (initialState?.accounts && initialState.accounts.length > 0)),
     ...initialState,
   };
 }

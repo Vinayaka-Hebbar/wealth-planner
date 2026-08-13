@@ -67,10 +67,11 @@ export class GoalStore extends ReactStore<
 }
 
 function createInitialState(initialState?: Partial<GoalState>): GoalState {
+  const goals = initialState?.goals ?? [];
   return {
-    goals: [],
-    activeGoalId: null,
-    hydrated: false,
+    goals,
+    activeGoalId: initialState?.activeGoalId ?? goals[0]?.id ?? null,
+    hydrated: Boolean(initialState?.hydrated ?? (initialState?.goals && initialState.goals.length > 0)),
     ...initialState,
   };
 }

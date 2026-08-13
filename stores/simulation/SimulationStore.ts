@@ -1,11 +1,28 @@
 import { ReactStore } from "@base-ui/utils/store";
-import { demoSettings } from "@/lib/seed/demo-data";
+import { DEFAULT_PF_ANNUAL_RATE } from "@/lib/constants";
 import type { SimulationSettings } from "@/types/finance";
 import { memoizeSelector } from "../memoizeSelector";
 
 export interface SimulationState extends SimulationSettings {
   hydrated: boolean;
 }
+
+const emptySettings: SimulationSettings = {
+  monthlyIncome: 0,
+  monthlyExpenses: 0,
+  monthlySip: 0,
+  annualSalaryGrowth: 0,
+  annualSipGrowth: 0,
+  investmentReturn: 10,
+  pfMonthlyContribution: 0,
+  pfAnnualRate: DEFAULT_PF_ANNUAL_RATE,
+  inflation: 6,
+  taxRate: 0,
+  targetAmount: 0,
+  targetDurationMonths: 36,
+  emergencyFundMonths: 6,
+  emergencyFundExcluded: false,
+};
 
 const selectors = {
   settings: memoizeSelector((state: SimulationState): SimulationSettings => {
@@ -47,7 +64,7 @@ export class SimulationStore extends ReactStore<
   }
 
   resetToDefaults() {
-    this.update(demoSettings);
+    this.update(emptySettings);
   }
 
   setHydrated(hydrated: boolean) {
@@ -57,8 +74,8 @@ export class SimulationStore extends ReactStore<
 
 function createInitialState(initialState?: Partial<SimulationState>): SimulationState {
   return {
-    ...demoSettings,
-    hydrated: false,
+    ...emptySettings,
     ...initialState,
+    hydrated: Boolean(initialState?.hydrated ?? (initialState && Object.keys(initialState).length > 0)),
   };
 }
