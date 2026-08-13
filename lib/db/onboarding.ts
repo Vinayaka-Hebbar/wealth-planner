@@ -11,6 +11,17 @@ export async function completeOnboarding(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const userId = await requireUserId();
+    const { eq } = await import("drizzle-orm");
+    const { liabilities, incomeSources, careerEntries } = await import("@/lib/db/schema");
+
+    // Clear previous data before applying onboarding values
+    await db.delete(accounts).where(eq(accounts.userId, userId));
+    await db.delete(goals).where(eq(goals.userId, userId));
+    await db.delete(simulationSettings).where(eq(simulationSettings.userId, userId));
+    await db.delete(allocationTargets).where(eq(allocationTargets.userId, userId));
+    await db.delete(liabilities).where(eq(liabilities.userId, userId));
+    await db.delete(incomeSources).where(eq(incomeSources.userId, userId));
+    await db.delete(careerEntries).where(eq(careerEntries.userId, userId));
 
     const totalCurrentAssets =
       input.bankBalance + (input.epfEmployeeBalance + input.epfEmployerBalance);
@@ -138,12 +149,14 @@ export async function clearUserData(): Promise<{ success: boolean; error?: strin
   try {
     const userId = await requireUserId();
     const { eq } = await import("drizzle-orm");
-    const { liabilities } = await import("@/lib/db/schema");
+    const { liabilities, incomeSources, careerEntries } = await import("@/lib/db/schema");
     await db.delete(accounts).where(eq(accounts.userId, userId));
     await db.delete(goals).where(eq(goals.userId, userId));
     await db.delete(simulationSettings).where(eq(simulationSettings.userId, userId));
     await db.delete(allocationTargets).where(eq(allocationTargets.userId, userId));
     await db.delete(liabilities).where(eq(liabilities.userId, userId));
+    await db.delete(incomeSources).where(eq(incomeSources.userId, userId));
+    await db.delete(careerEntries).where(eq(careerEntries.userId, userId));
     return { success: true };
   } catch (err) {
     return {
