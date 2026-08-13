@@ -74,3 +74,24 @@ export interface AllocationTarget {
   gold: number;
   preset: AllocationPreset;
 }
+
+export type LiabilityType =
+  | "home_loan"
+  | "car_loan"
+  | "personal_loan"
+  | "education_loan"
+  | "other";
+
+export interface LoanLiability {
+  id: string;
+  name: string;
+  type: LiabilityType;
+  institution?: string;
+  monthlyEmi: number;
+  outstandingPrincipal: number;
+  interestRate?: number;
+  startDate: string;
+  endDate: string;
+  createdAt: string;
+  updatedAt: string;
+}

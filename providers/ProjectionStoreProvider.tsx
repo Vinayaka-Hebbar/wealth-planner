@@ -4,6 +4,7 @@ import * as React from "react";
 import { ProjectionStoreContext } from "@/contexts/ProjectionStoreContext";
 import { buildProjectionSeries } from "@/lib/calculations/projection-series";
 import { DEFAULT_PF_ANNUAL_RATE } from "@/lib/constants";
+import { useLiabilityState } from "@/hooks/useLiabilityState";
 import { usePortfolioState } from "@/hooks/usePortfolioState";
 import { useSimulationState } from "@/hooks/useSimulationState";
 import { ProjectionStore } from "@/stores/projection/ProjectionStore";
@@ -15,6 +16,7 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
   const accounts = usePortfolioState("accounts");
   const goalProjectionAssets = usePortfolioState("goalProjectionAssets");
   const epfAccount = usePortfolioState("epfAccount");
+  const liabilities = useLiabilityState("liabilities");
   const monthlySip = useSimulationState("monthlySip");
   const investmentReturn = useSimulationState("investmentReturn");
   const targetAmount = useSimulationState("targetAmount");
@@ -43,6 +45,7 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
       months: targetDurationMonths,
       targetAmount,
       startDate,
+      liabilities,
     });
 
     store.setSeries(series);
@@ -51,6 +54,7 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
     accounts,
     goalProjectionAssets,
     epfAccount,
+    liabilities,
     monthlySip,
     investmentReturn,
     targetAmount,

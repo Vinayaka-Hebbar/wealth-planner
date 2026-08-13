@@ -1,5 +1,6 @@
 import {
   Calculator,
+  CreditCard,
   LayoutDashboard,
   LineChart,
   PiggyBank,
@@ -20,6 +21,7 @@ export interface NavLink {
 export const NAV_LINKS: NavLink[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard, primary: true },
   { href: "/accounts", label: "Accounts", icon: Wallet, primary: true },
+  { href: "/liabilities", label: "Liabilities & EMIs", icon: CreditCard, primary: true },
   { href: "/goals", label: "Goals", icon: Target, primary: true },
   { href: "/investments", label: "Investments", icon: TrendingUp },
   { href: "/projections", label: "Projections", icon: LineChart, primary: true },

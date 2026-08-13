@@ -1,4 +1,5 @@
 import { addMonthsIso } from "@/lib/format/date";
+import type { LoanLiability } from "@/types/finance";
 import { monthlyRateFromAnnual } from "./compound";
 import { type PfProjectionInput } from "./pf";
 import type { ProjectionMonthRow } from "./types";
@@ -12,6 +13,7 @@ export interface ProjectionSeriesInput {
   months: number;
   targetAmount: number;
   startDate: string;
+  liabilities?: LoanLiability[];
 }
 
 /**
@@ -28,6 +30,7 @@ export function buildProjectionSeries({
   months,
   targetAmount,
   startDate,
+  liabilities = [],
 }: ProjectionSeriesInput): ProjectionMonthRow[] {
   const investedRate = monthlyRateFromAnnual(annualReturnPct);
   const pfRate = monthlyRateFromAnnual(pf.pfAnnualRate);
@@ -44,10 +47,17 @@ export function buildProjectionSeries({
       currentSip = currentSip * (1 + annualSipStepUpPct / 100);
     }
 
+    const date = addMonthsIso(startDate, month);
+    const activeEmiBurden = liabilities
+      .filter((l) => l.startDate <= date && date <= l.endDate)
+      .reduce((sum, l) => sum + l.monthlyEmi, 0);
+
+    const effectiveSip = Math.max(0, currentSip - activeEmiBurden);
+
     const startingBalance = investedBalance + pfBalance;
 
     const investedReturn = investedBalance * investedRate;
-    investedBalance = investedBalance + investedReturn + currentSip;
+    investedBalance = investedBalance + investedReturn + effectiveSip;
 
     const pfInterest = pfBalance * pfRate;
     pfBalance = pfBalance + pfInterest + pfMonthlyContribution;

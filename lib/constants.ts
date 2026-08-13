@@ -62,3 +62,11 @@ export const ACCOUNT_TYPE_LABELS: Record<string, string> = {
   cash: "Cash",
   other: "Other",
 };
+
+export const LIABILITY_TYPE_LABELS: Record<string, string> = {
+  home_loan: "Home Loan",
+  car_loan: "Car Loan",
+  personal_loan: "Personal Loan",
+  education_loan: "Education Loan",
+  other: "Other Loan",
+};

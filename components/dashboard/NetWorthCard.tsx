@@ -2,14 +2,18 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CurrencyText } from "@/components/shared/CurrencyText";
+import { useLiabilityState } from "@/hooks/useLiabilityState";
 import { usePortfolioState } from "@/hooks/usePortfolioState";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/constants";
 import { AllocationDonutChart } from "./AllocationDonutChart";
 
 export function NetWorthCard() {
-  const netWorth = usePortfolioState("netWorth");
+  const totalAssets = usePortfolioState("netWorth");
+  const totalDebt = useLiabilityState("totalOutstandingDebt");
   const totalByType = usePortfolioState("totalByType");
   const accounts = usePortfolioState("accounts");
+
+  const netWorth = totalAssets - totalDebt;
 
   const breakdown = Object.entries(totalByType)
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
@@ -24,7 +28,14 @@ export function NetWorthCard() {
   return (
     <Card>
       <CardHeader>
-        <CardDescription>Current Net Worth</CardDescription>
+        <div className="flex items-center justify-between">
+          <CardDescription>Current Net Worth (Assets − Liabilities)</CardDescription>
+          {totalDebt > 0 && (
+            <span className="text-xs font-medium text-destructive bg-destructive/10 px-2 py-0.5 rounded">
+              Debt: <CurrencyText value={totalDebt} />
+            </span>
+          )}
+        </div>
         <CardTitle className="font-heading text-3xl font-semibold">
           <CurrencyText value={netWorth} />
         </CardTitle>

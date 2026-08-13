@@ -138,10 +138,12 @@ export async function clearUserData(): Promise<{ success: boolean; error?: strin
   try {
     const userId = await requireUserId();
     const { eq } = await import("drizzle-orm");
+    const { liabilities } = await import("@/lib/db/schema");
     await db.delete(accounts).where(eq(accounts.userId, userId));
     await db.delete(goals).where(eq(goals.userId, userId));
     await db.delete(simulationSettings).where(eq(simulationSettings.userId, userId));
     await db.delete(allocationTargets).where(eq(allocationTargets.userId, userId));
+    await db.delete(liabilities).where(eq(liabilities.userId, userId));
     return { success: true };
   } catch (err) {
     return {

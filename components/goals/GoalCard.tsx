@@ -58,7 +58,7 @@ export function GoalCard() {
       </CardHeader>
       <CardContent className="space-y-5">
         <Progress value={percentToTarget}>
-          <div className="flex items-center justify-between">
+          <div className="flex gap-2 items-center justify-between">
             <span className="text-sm text-muted-foreground">Projected completion</span>
             <span className="text-sm font-medium tabular-nums">{formatPercent(percentToTarget)}</span>
           </div>

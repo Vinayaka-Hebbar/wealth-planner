@@ -16,6 +16,14 @@ export const accountTypeEnum = pgEnum("account_type", [
   "other",
 ]);
 
+export const liabilityTypeEnum = pgEnum("liability_type", [
+  "home_loan",
+  "car_loan",
+  "personal_loan",
+  "education_loan",
+  "other",
+]);
+
 export const allocationPresetEnum = pgEnum("allocation_preset", [
   "conservative",
   "balanced",
@@ -155,6 +163,37 @@ export const simulationSettingsRelations = relations(simulationSettings, ({ one 
 export const allocationTargetsRelations = relations(allocationTargets, ({ one }) => ({
   user: one(user, {
     fields: [allocationTargets.userId],
+    references: [user.id],
+  }),
+}));
+
+export const liabilities = pgTable(
+  "liabilities",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    type: liabilityTypeEnum("type").notNull(),
+    institution: text("institution"),
+    monthlyEmi: numeric("monthly_emi", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    outstandingPrincipal: numeric("outstanding_principal", { precision: 14, scale: 2, mode: "number" }).notNull(),
+    interestRate: real("interest_rate"),
+    startDate: text("start_date").notNull(),
+    endDate: text("end_date").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("liabilities_userId_idx").on(table.userId)],
+);
+
+export const liabilitiesRelations = relations(liabilities, ({ one }) => ({
+  user: one(user, {
+    fields: [liabilities.userId],
     references: [user.id],
   }),
 }));
