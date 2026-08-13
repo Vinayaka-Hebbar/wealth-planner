@@ -1,4 +1,4 @@
-import { buildProjectionSeries, type ProjectionSeriesInput } from "./projectionSeries";
+import { buildProjectionSeries, type ProjectionSeriesInput } from "./projection-series";
 import type { PfProjectionInput } from "./pf";
 import type { ScenarioInput, ScenarioOutput } from "./types";
 

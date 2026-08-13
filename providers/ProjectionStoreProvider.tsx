@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ProjectionStoreContext } from "@/contexts/ProjectionStoreContext";
-import { buildProjectionSeries } from "@/lib/calculations/projectionSeries";
+import { buildProjectionSeries } from "@/lib/calculations/projection-series";
 import { DEFAULT_PF_ANNUAL_RATE } from "@/lib/constants";
 import { usePortfolioState } from "@/hooks/usePortfolioState";
 import { useSimulationState } from "@/hooks/useSimulationState";

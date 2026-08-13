@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { CurrencyText } from "@/components/shared/CurrencyText";
-import { monthlyWithdrawal } from "@/lib/calculations/passiveIncome";
+import { monthlyWithdrawal } from "@/lib/calculations/passive-income";
 import { WITHDRAWAL_RATE_OPTIONS } from "@/lib/constants";
 import { formatPercent } from "@/lib/format/currency";
 

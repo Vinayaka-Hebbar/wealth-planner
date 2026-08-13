@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { accounts, allocationTargets, goals, simulationSettings } from "@/lib/db/schema";
-import { demoAccounts, demoAllocation, demoGoal, demoSettings } from "@/lib/seed/demoData";
+import { demoAccounts, demoAllocation, demoGoal, demoSettings } from "@/lib/seed/demo-data";
 
 export async function hasFinancialData(userId: string): Promise<boolean> {
   const existingAccount = await db.query.accounts.findFirst({

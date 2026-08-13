@@ -4,7 +4,7 @@ import * as React from "react";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { useIsMounted } from "@/hooks/useIsMounted";
-import { projectDepletion } from "@/lib/calculations/passiveIncome";
+import { projectDepletion } from "@/lib/calculations/passive-income";
 import { formatINRCompact } from "@/lib/format/currency";
 
 const chartConfig: ChartConfig = {

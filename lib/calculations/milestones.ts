@@ -1,4 +1,4 @@
-import { buildProjectionSeries, type ProjectionSeriesInput } from "./projectionSeries";
+import { buildProjectionSeries, type ProjectionSeriesInput } from "./projection-series";
 
 export interface MilestoneResult {
   amount: number;

@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/auth-schema";
-import { seedDemoUserData } from "@/lib/db/seedDemoUser";
+import { seedDemoUserData } from "@/lib/db/seed-demo-user";
 
 export async function devSignInAction(): Promise<void> {
   if (process.env.NODE_ENV === "production") {

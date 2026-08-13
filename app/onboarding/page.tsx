@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { auth } from "@/lib/auth";
-import { hasFinancialData } from "@/lib/db/seedDemoUser";
+import { hasFinancialData } from "@/lib/db/seed-demo-user";
 
 export default async function OnboardingPage() {
   const session = await auth.api.getSession({

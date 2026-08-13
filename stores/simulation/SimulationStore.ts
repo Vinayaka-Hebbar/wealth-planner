@@ -1,5 +1,5 @@
 import { ReactStore } from "@base-ui/utils/store";
-import { demoSettings } from "@/lib/seed/demoData";
+import { demoSettings } from "@/lib/seed/demo-data";
 import type { SimulationSettings } from "@/types/finance";
 import { memoizeSelector } from "../memoizeSelector";
 
