@@ -51,8 +51,27 @@ export class SimulationStore extends ReactStore<
   Record<string, never>,
   typeof selectors
 > {
+  private onboardedSettings: SimulationSettings;
+
   constructor(initialState?: Partial<SimulationState>) {
-    super(createInitialState(initialState), {}, selectors);
+    const state = createInitialState(initialState);
+    super(state, {}, selectors);
+    const { hydrated, ...settings } = state;
+    void hydrated;
+    this.onboardedSettings = { ...settings };
+  }
+
+  setOnboardedSettings(settings: SimulationSettings) {
+    this.onboardedSettings = { ...settings };
+    this.update(settings);
+  }
+
+  getOnboardedSettings(): SimulationSettings {
+    return { ...this.onboardedSettings };
+  }
+
+  resetToOnboarded() {
+    this.update(this.onboardedSettings);
   }
 
   updateAssumption<K extends keyof SimulationSettings>(key: K, value: SimulationSettings[K]) {

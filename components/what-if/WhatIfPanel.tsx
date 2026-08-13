@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Loader2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useDraftAssumptionChange } from "@/hooks/useDraftAssumptionChange";
@@ -36,17 +37,31 @@ function WhatIfPanelForm() {
   const simulationStore = useSimulationStore();
   const settings = useSimulationState("settings");
   const incomeSources = useIncomeState("incomeSources");
+
   const [draft, setDraft] = React.useState<SimulationSettings>(settings);
+  const [isUpdating, setIsUpdating] = React.useState(false);
+  const [isResetting, setIsResetting] = React.useState(false);
   const incomeManagedElsewhere = incomeSources.length > 0;
 
-  const handleUpdate = React.useCallback(() => simulationStore.setSettings(draft), [simulationStore, draft]);
+  const handleUpdate = React.useCallback(() => {
+    setIsUpdating(true);
+    simulationStore.setSettings(draft);
+    setTimeout(() => {
+      setIsUpdating(false);
+    }, 400);
+  }, [simulationStore, draft]);
 
   const handleReset = React.useCallback(async () => {
-    const saved = await getSettings();
-    if (saved) {
-      setDraft(saved);
+    setIsResetting(true);
+    try {
+      const saved = await getSettings();
+      const target = saved ?? simulationStore.getOnboardedSettings();
+      simulationStore.setOnboardedSettings(target);
+      setDraft(target);
+    } finally {
+      setIsResetting(false);
     }
-  }, []);
+  }, [simulationStore]);
 
   const handleIncomeChange = useDraftAssumptionChange("monthlyIncome", setDraft);
   const handleExpensesChange = useDraftAssumptionChange("monthlyExpenses", setDraft);
@@ -175,8 +190,12 @@ function WhatIfPanelForm() {
         suffix="months"
       />
       <div className="flex flex-col gap-2">
-        <Button onClick={handleUpdate}>Update</Button>
-        <Button variant="outline" onClick={handleReset}>
+        <Button onClick={handleUpdate} disabled={isUpdating || isResetting}>
+          {isUpdating ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+          Update
+        </Button>
+        <Button variant="outline" onClick={handleReset} disabled={isUpdating || isResetting}>
+          {isResetting ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
           Reset What-If adjustments
         </Button>
       </div>

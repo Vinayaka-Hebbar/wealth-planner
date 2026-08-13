@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CurrencyText } from "@/components/shared/CurrencyText";
 import { monthlyAmountForSource, projectedMonthlyAmountAtYear } from "@/lib/calculations/income";
 import { monthLabel, yearLabel } from "@/lib/format/date";
@@ -64,6 +64,14 @@ export function IncomeAnalyticsTable({ sources, netWorth, unattributedAmount = 0
     const label = period === "monthly" ? monthLabel(startDate, i) : yearLabel(startDate, index);
     return { label, bySource, unknownValue, total };
   });
+
+  const columnTotals = {
+    bySource: visibleSources.map((_, colIdx) =>
+      rows.reduce((sum, row) => sum + (row.bySource[colIdx] ?? 0), 0),
+    ),
+    unknownTotal: rows.reduce((sum, row) => sum + row.unknownValue, 0),
+    grandTotal: rows.reduce((sum, row) => sum + row.total, 0),
+  };
 
   return (
     <div className="space-y-4">
@@ -146,6 +154,26 @@ export function IncomeAnalyticsTable({ sources, netWorth, unattributedAmount = 0
             </TableRow>
           ))}
         </TableBody>
+        <TableFooter>
+          <TableRow className="font-semibold bg-muted/40">
+            <TableCell className="font-bold">
+              {period === "monthly" ? "Total (12 Months)" : "Total (10 Years)"}
+            </TableCell>
+            {columnTotals.bySource.map((value, index) => (
+              <TableCell key={visibleSources[index].id} className="text-right font-bold">
+                <CurrencyText value={value} compact />
+              </TableCell>
+            ))}
+            {showUnknown && (
+              <TableCell className="text-right font-bold text-muted-foreground">
+                <CurrencyText value={columnTotals.unknownTotal} compact />
+              </TableCell>
+            )}
+            <TableCell className="text-right font-bold text-primary">
+              <CurrencyText value={columnTotals.grandTotal} compact />
+            </TableCell>
+          </TableRow>
+        </TableFooter>
       </Table>
     </div>
   );

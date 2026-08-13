@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { SimulationStoreContext } from "@/contexts/SimulationStoreContext";
-import { useDebouncedPersistence } from "@/hooks/useDebouncedPersistence";
-import { saveSettings } from "@/lib/db/settings.actions";
 import { SimulationStore } from "@/stores/simulation/SimulationStore";
 import type { SimulationSettings } from "@/types/finance";
 
@@ -16,9 +14,6 @@ export function SimulationStoreProvider({ children, initialSettings }: Simulatio
   const [store] = React.useState(
     () => new SimulationStore(initialSettings ? { ...initialSettings, hydrated: true } : { hydrated: true }),
   );
-  const hydrated = store.useState("hydrated");
-
-  useDebouncedPersistence<SimulationSettings>(store, "settings", saveSettings, hydrated);
 
   return <SimulationStoreContext.Provider value={store}>{children}</SimulationStoreContext.Provider>;
 }
