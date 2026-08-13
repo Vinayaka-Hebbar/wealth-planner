@@ -9,6 +9,7 @@ import { formatINRCompact } from "@/lib/format/currency";
 import { useProjectionState } from "@/hooks/useProjectionState";
 import { useProjectionStore } from "@/hooks/useProjectionStore";
 import { useSimulationState } from "@/hooks/useSimulationState";
+import { useIsMounted } from "@/hooks/useIsMounted";
 import type { VisibleLines } from "@/stores/projection/ProjectionStore";
 
 const chartConfig: ChartConfig = {
@@ -38,19 +39,21 @@ function formatTooltipValue(value: unknown) {
   return formatINRCompact(Number(value ?? 0));
 }
 
-const tooltipContent = <ChartTooltipContent formatter={formatTooltipValue} />;
-
 export function GoalProgressChart() {
+  const isMounted = useIsMounted();
   const series = useProjectionState("series");
   const visibleLines = useProjectionState("visibleLines");
-  const store = useProjectionStore();
   const targetAmount = useSimulationState("targetAmount");
+  const projectionStore = useProjectionStore();
 
   const handleToggleClick = React.useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
-      store.toggleLine(event.currentTarget.dataset.key as keyof VisibleLines);
+      const key = event.currentTarget.dataset.key as keyof VisibleLines;
+      if (key) {
+        projectionStore.toggleLine(key);
+      }
     },
-    [store],
+    [projectionStore],
   );
 
   const chartData = React.useMemo(() => {
@@ -69,6 +72,15 @@ export function GoalProgressChart() {
     return rows;
   }, [series]);
 
+  const tooltipContent = React.useMemo(
+    () => <ChartTooltipContent formatter={formatTooltipValue} />,
+    [],
+  );
+
+  if (!isMounted) {
+    return <div className="h-80 w-full rounded-lg bg-muted/20 animate-pulse" />;
+  }
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
@@ -85,7 +97,7 @@ export function GoalProgressChart() {
           </Button>
         ))}
       </div>
-      <ChartContainer config={chartConfig} className="max-h-80 w-full">
+      <ChartContainer config={chartConfig} initialDimension={{ width: 600, height: 320 }} className="max-h-80 w-full">
         <AreaChart data={chartData} margin={{ left: 8, right: 8, top: 8, bottom: 0 }}>
           <CartesianGrid vertical={false} />
           <XAxis dataKey="month" tickFormatter={formatMonthTick} tickLine={false} axisLine={false} minTickGap={24} />

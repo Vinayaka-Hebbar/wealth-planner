@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Cell, Pie, PieChart } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { useIsMounted } from "@/hooks/useIsMounted";
 import { formatINR } from "@/lib/format/currency";
 
 const COLORS = [
@@ -23,6 +24,7 @@ function formatTooltipValue(value: unknown) {
 }
 
 export function AllocationDonutChart({ data }: { data: AllocationDatum[] }) {
+  const isMounted = useIsMounted();
   const filtered = data.filter((d) => d.value > 0);
 
   const config: ChartConfig = React.useMemo(() => {
@@ -38,16 +40,16 @@ export function AllocationDonutChart({ data }: { data: AllocationDatum[] }) {
     [],
   );
 
-  if (filtered.length === 0) {
+  if (!isMounted || filtered.length === 0) {
     return (
-      <div className="flex aspect-square max-h-56 items-center justify-center text-sm text-muted-foreground">
-        No accounts yet
+      <div className="flex aspect-square h-56 w-full max-h-56 items-center justify-center text-sm text-muted-foreground">
+        {filtered.length === 0 ? "No accounts yet" : null}
       </div>
     );
   }
 
   return (
-    <ChartContainer config={config} className="mx-auto aspect-square max-h-56">
+    <ChartContainer config={config} initialDimension={{ width: 224, height: 224 }} className="mx-auto aspect-square h-56 w-full max-h-56">
       <PieChart>
         <ChartTooltip content={tooltipContent} />
         <Pie data={filtered} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} strokeWidth={2}>

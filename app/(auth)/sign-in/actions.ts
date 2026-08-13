@@ -13,29 +13,37 @@ export async function devSignInAction(): Promise<void> {
   }
 
   const DEMO_EMAIL = "demo@investment-planner.local";
+  const DEMO_PASSWORD = "DemoUserPassword123!";
 
   let existingUser = await db.query.user.findFirst({
     where: eq(user.email, DEMO_EMAIL),
   });
 
-  if (!existingUser) {
-    const [created] = await db
-      .insert(user)
-      .values({
-        id: crypto.randomUUID(),
-        name: "Demo User",
-        email: DEMO_EMAIL,
-        emailVerified: true,
-      })
-      .returning();
-    existingUser = created;
+  const reqHeaders = await headers();
+
+  if (existingUser) {
+    try {
+      await auth.api.signInEmail({
+        body: {
+          email: DEMO_EMAIL,
+          password: DEMO_PASSWORD,
+        },
+        headers: reqHeaders,
+      });
+      redirect("/");
+    } catch {
+      await db.delete(user).where(eq(user.id, existingUser.id));
+      existingUser = undefined;
+    }
   }
 
-  await auth.api.impersonateUser({
+  await auth.api.signUpEmail({
     body: {
-      userId: existingUser.id,
+      email: DEMO_EMAIL,
+      password: DEMO_PASSWORD,
+      name: "Demo User",
     },
-    headers: await headers(),
+    headers: reqHeaders,
   });
 
   redirect("/");

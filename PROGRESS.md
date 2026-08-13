@@ -3,7 +3,7 @@
 - [x] Stage 0 — Milestones bug fix (hooks/useMilestones.ts now threads targetDurationMonths through as maxMonths)
 - [x] Stage 1 — Auth core (packages, env, lib/auth.ts, lib/auth-client.ts, route handler). Auth schema migrated to Neon (user/session/account/verification tables live). /api/auth/ok returns {"ok":true}.
 - [x] Stage 2 — Route protection + sign-in page + dev bypass (proxy.ts, app/(dashboard)/layout.tsx session guard, app/(auth)/sign-in/{page,sign-in-form,actions}.tsx with dev bypass via admin impersonation).
-- [ ] Stage 3 — User menu + Firebase App Hosting config scaffold
+- [x] Stage 3 — User menu + Firebase App Hosting config scaffold (components/app-shell/UserMenu.tsx mounted in AppSidebar footer, apphosting.yaml scaffolded).
 - [ ] Stage 4 — Financial-data Postgres schema + Server Actions
 - [ ] Stage 5 — Provider migration (IndexedDB → Postgres) + IndexedDB removal
 - [ ] Stage 6 — Onboarding wizard

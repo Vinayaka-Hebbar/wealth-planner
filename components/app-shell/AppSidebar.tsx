@@ -15,9 +15,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import type { Session } from "@/lib/auth";
 import { Disclaimer } from "./Disclaimer";
+import { UserMenu } from "./UserMenu";
 
-export function AppSidebar() {
+export function AppSidebar({ user }: { user?: Session["user"] }) {
   const pathname = usePathname();
 
   return (
@@ -55,6 +57,7 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <Disclaimer className="px-2 group-data-[collapsible=icon]:hidden" />
+        <UserMenu user={user} />
       </SidebarFooter>
     </Sidebar>
   );

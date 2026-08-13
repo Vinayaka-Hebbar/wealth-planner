@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTheme } from "next-themes";
 import { Laptop, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useIsMounted } from "@/hooks/useIsMounted";
 import { cn } from "@/lib/utils";
 
 const OPTIONS = [
@@ -13,6 +14,7 @@ const OPTIONS = [
 ] as const;
 
 export function ThemeToggle() {
+  const isMounted = useIsMounted();
   const { theme, setTheme } = useTheme();
 
   const handleClick = React.useCallback(
@@ -21,6 +23,8 @@ export function ThemeToggle() {
     },
     [setTheme],
   );
+
+  const activeTheme = isMounted ? theme : undefined;
 
   return (
     <div className="inline-flex gap-1 rounded-lg bg-muted p-1">
@@ -32,7 +36,7 @@ export function ThemeToggle() {
           variant="ghost"
           data-value={option.value}
           onClick={handleClick}
-          className={cn("h-7 px-2.5 text-xs", theme === option.value && "bg-background text-foreground shadow-sm")}
+          className={cn("h-7 px-2.5 text-xs", activeTheme === option.value && "bg-background text-foreground shadow-sm")}
         >
           <option.icon className="size-3.5" />
           {option.label}

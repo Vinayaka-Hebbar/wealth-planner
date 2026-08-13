@@ -1,0 +1,36 @@
+# Firebase App Hosting configuration
+# https://firebase.google.com/docs/app-hosting/configure
+
+serviceMesh: []
+
+env:
+  - variable: BETTER_AUTH_URL
+    value: http://localhost:3000
+    availability:
+      - RUNTIME
+  - variable: DATABASE_URL
+    secret: database-url
+    availability:
+      - RUNTIME
+      - BUILD
+  - variable: BETTER_AUTH_SECRET
+    secret: better-auth-secret
+    availability:
+      - RUNTIME
+      - BUILD
+  - variable: GITHUB_CLIENT_ID
+    secret: github-client-id
+    availability:
+      - RUNTIME
+  - variable: GITHUB_CLIENT_SECRET
+    secret: github-client-secret
+    availability:
+      - RUNTIME
+  - variable: GOOGLE_CLIENT_ID
+    secret: google-client-id
+    availability:
+      - RUNTIME
+  - variable: GOOGLE_CLIENT_SECRET
+    secret: google-client-secret
+    availability:
+      - RUNTIME

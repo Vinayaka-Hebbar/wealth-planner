@@ -10,13 +10,13 @@ import { WhatIfPanel } from "@/components/what-if/WhatIfPanel";
 import type { Session } from "@/lib/auth";
 import { useUiStore } from "@/hooks/useUiStore";
 
-export function AppShell({ children }: { children: React.ReactNode; user?: Session["user"] }) {
+export function AppShell({ children, user }: { children: React.ReactNode; user?: Session["user"] }) {
   const uiStore = useUiStore();
   const handleOpenWhatIf = React.useCallback(() => uiStore.openWhatIfPanel(), [uiStore]);
 
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AppSidebar user={user} />
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/95 px-4 backdrop-blur-sm">
           <SidebarTrigger className="md:hidden" />
