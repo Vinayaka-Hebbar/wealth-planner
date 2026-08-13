@@ -1,0 +1,61 @@
+"use client";
+
+import * as React from "react";
+import { Cell, Pie, PieChart } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { formatINR } from "@/lib/format/currency";
+
+const COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
+
+export interface AllocationDatum {
+  name: string;
+  value: number;
+}
+
+function formatTooltipValue(value: unknown) {
+  return formatINR(Number(value ?? 0));
+}
+
+export function AllocationDonutChart({ data }: { data: AllocationDatum[] }) {
+  const filtered = data.filter((d) => d.value > 0);
+
+  const config: ChartConfig = React.useMemo(() => {
+    const cfg: ChartConfig = {};
+    filtered.forEach((d, i) => {
+      cfg[d.name] = { label: d.name, color: COLORS[i % COLORS.length] };
+    });
+    return cfg;
+  }, [filtered]);
+
+  const tooltipContent = React.useMemo(
+    () => <ChartTooltipContent formatter={formatTooltipValue} />,
+    [],
+  );
+
+  if (filtered.length === 0) {
+    return (
+      <div className="flex aspect-square max-h-56 items-center justify-center text-sm text-muted-foreground">
+        No accounts yet
+      </div>
+    );
+  }
+
+  return (
+    <ChartContainer config={config} className="mx-auto aspect-square max-h-56">
+      <PieChart>
+        <ChartTooltip content={tooltipContent} />
+        <Pie data={filtered} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} strokeWidth={2}>
+          {filtered.map((entry, index) => (
+            <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+          ))}
+        </Pie>
+      </PieChart>
+    </ChartContainer>
+  );
+}

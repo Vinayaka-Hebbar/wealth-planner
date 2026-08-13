@@ -1,0 +1,65 @@
+"use client";
+
+import * as React from "react";
+import { ProjectionStoreContext } from "@/contexts/ProjectionStoreContext";
+import { buildProjectionSeries } from "@/lib/calculations/projectionSeries";
+import { DEFAULT_PF_ANNUAL_RATE } from "@/lib/constants";
+import { usePortfolioState } from "@/hooks/usePortfolioState";
+import { useSimulationState } from "@/hooks/useSimulationState";
+import { ProjectionStore } from "@/stores/projection/ProjectionStore";
+
+export function ProjectionStoreProvider({ children }: { children: React.ReactNode }) {
+  const [store] = React.useState(() => new ProjectionStore());
+  const startDate = React.useState(() => new Date().toISOString())[0];
+
+  const accounts = usePortfolioState("accounts");
+  const goalProjectionAssets = usePortfolioState("goalProjectionAssets");
+  const epfAccount = usePortfolioState("epfAccount");
+  const monthlySip = useSimulationState("monthlySip");
+  const investmentReturn = useSimulationState("investmentReturn");
+  const targetAmount = useSimulationState("targetAmount");
+  const targetDurationMonths = useSimulationState("targetDurationMonths");
+  const pfMonthlyContribution = useSimulationState("pfMonthlyContribution");
+  const pfAnnualRate = useSimulationState("pfAnnualRate");
+
+  React.useEffect(() => {
+    const pfBalance = epfAccount?.balance ?? 0;
+    const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
+
+    const series = buildProjectionSeries({
+      currentInvestedAmount: investedAmount,
+      monthlySip,
+      annualReturnPct: investmentReturn,
+      annualSipStepUpPct: 0,
+      pf: {
+        employeeBalance: epfAccount?.epf?.employeeBalance ?? 0,
+        employerBalance: epfAccount?.epf?.employerBalance ?? 0,
+        monthlyEmployeeContribution:
+          epfAccount?.epf?.monthlyEmployeeContribution ?? pfMonthlyContribution,
+        monthlyEmployerContribution: epfAccount?.epf?.monthlyEmployerContribution ?? 0,
+        pfAnnualRate: epfAccount?.epf?.pfAnnualRate ?? pfAnnualRate ?? DEFAULT_PF_ANNUAL_RATE,
+        months: targetDurationMonths,
+      },
+      months: targetDurationMonths,
+      targetAmount,
+      startDate,
+    });
+
+    store.setSeries(series);
+    store.setMonths(targetDurationMonths);
+  }, [
+    accounts,
+    goalProjectionAssets,
+    epfAccount,
+    monthlySip,
+    investmentReturn,
+    targetAmount,
+    targetDurationMonths,
+    pfMonthlyContribution,
+    pfAnnualRate,
+    startDate,
+    store,
+  ]);
+
+  return <ProjectionStoreContext.Provider value={store}>{children}</ProjectionStoreContext.Provider>;
+}

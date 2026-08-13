@@ -1,0 +1,29 @@
+import {
+  Calculator,
+  LayoutDashboard,
+  LineChart,
+  PiggyBank,
+  Settings,
+  Target,
+  TrendingUp,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+
+export interface NavLink {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  primary?: boolean;
+}
+
+export const NAV_LINKS: NavLink[] = [
+  { href: "/", label: "Overview", icon: LayoutDashboard, primary: true },
+  { href: "/accounts", label: "Accounts", icon: Wallet, primary: true },
+  { href: "/goals", label: "Goals", icon: Target, primary: true },
+  { href: "/investments", label: "Investments", icon: TrendingUp },
+  { href: "/projections", label: "Projections", icon: LineChart, primary: true },
+  { href: "/passive-income", label: "Passive Income", icon: PiggyBank },
+  { href: "/calculators", label: "Calculators", icon: Calculator },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
