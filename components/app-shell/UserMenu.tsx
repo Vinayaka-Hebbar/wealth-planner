@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import type { Session } from "@/lib/auth";
+import { useRouter } from "next/navigation";
 import { signOut, useSession } from "@/lib/auth-client";
 
 interface UserMenuProps {
@@ -20,6 +21,7 @@ interface UserMenuProps {
 }
 
 export function UserMenu({ user }: UserMenuProps) {
+  const router = useRouter();
   const { data: session } = useSession();
   const currentUser = session?.user ?? user;
 
@@ -27,11 +29,11 @@ export function UserMenu({ user }: UserMenuProps) {
     await signOut({
       fetchOptions: {
         onSuccess: () => {
-          window.location.href = "/sign-in";
+          router.push("/sign-in");
         },
       },
     });
-  }, []);
+  }, [router]);
 
   if (!currentUser) return null;
 
