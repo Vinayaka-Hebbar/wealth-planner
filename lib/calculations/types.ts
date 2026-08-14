@@ -2,6 +2,8 @@ export interface ProjectionMonthRow {
   month: number;
   date: string;
   startingBalance: number;
+  sipContribution: number;
+  savingsContribution: number;
   investedContribution: number;
   investedReturn: number;
   investedBalance: number;

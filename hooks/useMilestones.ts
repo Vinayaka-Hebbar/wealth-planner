@@ -7,6 +7,8 @@ import { useSimulationState } from "./useSimulationState";
 
 export function useMilestones(): MilestoneResult[] {
   const goalProjectionAssets = usePortfolioState("goalProjectionAssets");
+  const investedGoalAssets = usePortfolioState("investedGoalAssets");
+  const bankGoalAssets = usePortfolioState("bankGoalAssets");
   const epfAccount = usePortfolioState("epfAccount");
   const monthlyIncome = useSimulationState("monthlyIncome");
   const monthlyExpenses = useSimulationState("monthlyExpenses");
@@ -18,10 +20,8 @@ export function useMilestones(): MilestoneResult[] {
   const targetAmount = useSimulationState("targetAmount");
 
   return React.useMemo(() => {
-    const pfBalance = epfAccount?.balance ?? 0;
-    const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
-
     const effectiveMonthlySip = effectiveMonthlyContribution(monthlyIncome, monthlyExpenses, monthlySip);
+    const savingsCapacity = Math.max(0, monthlyIncome - monthlyExpenses);
 
     const milestoneAmounts = getDynamicMilestoneAmounts(
       targetAmount,
@@ -32,8 +32,11 @@ export function useMilestones(): MilestoneResult[] {
     return solveMilestones(
       milestoneAmounts,
       {
-        currentInvestedAmount: investedAmount,
+        currentInvestedAmount: investedGoalAssets,
+        currentBankAmount: bankGoalAssets,
         monthlySip: effectiveMonthlySip,
+        monthlySavingsCapacity: savingsCapacity,
+        explicitSip: monthlySip,
         annualReturnPct: investmentReturn,
         annualSipStepUpPct: 0,
         pf: {
@@ -51,6 +54,8 @@ export function useMilestones(): MilestoneResult[] {
     );
   }, [
     goalProjectionAssets,
+    investedGoalAssets,
+    bankGoalAssets,
     epfAccount,
     monthlyIncome,
     monthlyExpenses,

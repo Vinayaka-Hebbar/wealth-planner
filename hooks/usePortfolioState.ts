@@ -7,6 +7,8 @@ interface PortfolioStateMap {
   netWorth: number;
   liquidNetWorth: number;
   goalProjectionAssets: number;
+  investedGoalAssets: number;
+  bankGoalAssets: number;
   epfAccount: FinancialAccount | undefined;
   totalByType: Partial<Record<AccountType, number>>;
 }

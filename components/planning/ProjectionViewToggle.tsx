@@ -21,6 +21,8 @@ export function ProjectionViewToggle() {
         month: row.month,
         date: row.date,
         startingBalance: Math.round(row.startingBalance),
+        sipContribution: Math.round(row.sipContribution),
+        savingsContribution: Math.round(row.savingsContribution),
         investedContribution: Math.round(row.investedContribution),
         investedReturn: Math.round(row.investedReturn),
         pfContribution: Math.round(row.pfContribution),

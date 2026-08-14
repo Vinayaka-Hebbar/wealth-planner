@@ -16,6 +16,7 @@ export function ProjectionTable() {
             <TableHead>Month</TableHead>
             <TableHead>Starting balance</TableHead>
             <TableHead>SIP contribution</TableHead>
+            <TableHead>Monthly savings</TableHead>
             <TableHead>Investment return</TableHead>
             <TableHead>PF contribution</TableHead>
             <TableHead>PF interest</TableHead>
@@ -31,7 +32,10 @@ export function ProjectionTable() {
                 <CurrencyText value={row.startingBalance} compact />
               </TableCell>
               <TableCell>
-                <CurrencyText value={row.investedContribution} compact />
+                <CurrencyText value={row.sipContribution} compact />
+              </TableCell>
+              <TableCell>
+                <CurrencyText value={row.savingsContribution} compact />
               </TableCell>
               <TableCell>
                 <CurrencyText value={row.investedReturn} compact />

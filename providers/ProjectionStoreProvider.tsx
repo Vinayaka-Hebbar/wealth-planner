@@ -15,7 +15,8 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
   const startDate = React.useState(() => new Date().toISOString())[0];
 
   const accounts = usePortfolioState("accounts");
-  const goalProjectionAssets = usePortfolioState("goalProjectionAssets");
+  const investedGoalAssets = usePortfolioState("investedGoalAssets");
+  const bankGoalAssets = usePortfolioState("bankGoalAssets");
   const epfAccount = usePortfolioState("epfAccount");
   const liabilities = useLiabilityState("liabilities");
   const monthlyIncome = useSimulationState("monthlyIncome");
@@ -28,14 +29,15 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
   const pfAnnualRate = useSimulationState("pfAnnualRate");
 
   React.useEffect(() => {
-    const pfBalance = epfAccount?.balance ?? 0;
-    const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
-
     const effectiveMonthlySip = effectiveMonthlyContribution(monthlyIncome, monthlyExpenses, monthlySip);
+    const savingsCapacity = Math.max(0, monthlyIncome - monthlyExpenses);
 
     const series = buildProjectionSeries({
-      currentInvestedAmount: investedAmount,
+      currentInvestedAmount: investedGoalAssets,
+      currentBankAmount: bankGoalAssets,
       monthlySip: effectiveMonthlySip,
+      monthlySavingsCapacity: savingsCapacity,
+      explicitSip: monthlySip,
       annualReturnPct: investmentReturn,
       annualSipStepUpPct: 0,
       pf: {
@@ -57,7 +59,8 @@ export function ProjectionStoreProvider({ children }: { children: React.ReactNod
     store.setMonths(targetDurationMonths);
   }, [
     accounts,
-    goalProjectionAssets,
+    investedGoalAssets,
+    bankGoalAssets,
     epfAccount,
     liabilities,
     monthlyIncome,

@@ -22,6 +22,24 @@ const selectors = {
     state.accounts
       .filter((a) => a.includeInGoalProjection)
       .reduce((sum, a) => sum + a.balance, 0),
+  investedGoalAssets: (state: PortfolioState) =>
+    state.accounts
+      .filter(
+        (a) =>
+          a.includeInGoalProjection &&
+          a.type !== "epf" &&
+          a.type !== "bank" &&
+          a.type !== "cash",
+      )
+      .reduce((sum, a) => sum + a.balance, 0),
+  bankGoalAssets: (state: PortfolioState) =>
+    state.accounts
+      .filter(
+        (a) =>
+          a.includeInGoalProjection &&
+          (a.type === "bank" || a.type === "cash"),
+      )
+      .reduce((sum, a) => sum + a.balance, 0),
   epfAccount: (state: PortfolioState) => state.accounts.find((a) => a.type === "epf"),
   totalByType: memoizeSelector((state: PortfolioState) => {
     const totals: Partial<Record<AccountType, number>> = {};

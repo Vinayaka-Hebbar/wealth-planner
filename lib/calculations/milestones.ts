@@ -79,7 +79,7 @@ function roundToCleanMilestone(val: number): number {
 
 /**
  * Finds, for each milestone amount, the first projected month the combined
- * (invested + PF) corpus crosses it, by walking a single shared projection series.
+ * (invested + liquid bank + PF) corpus crosses it, by walking a single shared projection series.
  */
 export function solveMilestones(
   milestoneAmounts: number[],
@@ -93,7 +93,10 @@ export function solveMilestones(
   });
 
   const currentAmount =
-    input.currentInvestedAmount + input.pf.employeeBalance + input.pf.employerBalance;
+    input.currentInvestedAmount +
+    (input.currentBankAmount ?? 0) +
+    input.pf.employeeBalance +
+    input.pf.employerBalance;
 
   return milestoneAmounts.map((amount) => {
     const label = formatMilestoneLabel(amount);

@@ -13,6 +13,8 @@ export interface GoalProjectionWithInputs extends GoalProjectionResult {
 
 export function useGoalProjection(): GoalProjectionWithInputs {
   const goalProjectionAssets = usePortfolioState("goalProjectionAssets");
+  const investedGoalAssets = usePortfolioState("investedGoalAssets");
+  const bankGoalAssets = usePortfolioState("bankGoalAssets");
   const epfAccount = usePortfolioState("epfAccount");
   const liabilities = useLiabilityState("liabilities");
   const monthlyIncome = useSimulationState("monthlyIncome");
@@ -28,14 +30,16 @@ export function useGoalProjection(): GoalProjectionWithInputs {
 
   return React.useMemo(() => {
     const pfBalance = epfAccount?.balance ?? 0;
-    const investedAmount = Math.max(0, goalProjectionAssets - pfBalance);
-
     const effective = effectiveMonthlyContribution(monthlyIncome, monthlyExpenses, monthlySip);
+    const savingsCapacity = Math.max(0, monthlyIncome - monthlyExpenses);
 
     // Same buildProjectionSeries as Milestones/Projections, so liability EMI burden applies consistently.
     const series = buildProjectionSeries({
-      currentInvestedAmount: investedAmount,
+      currentInvestedAmount: investedGoalAssets,
+      currentBankAmount: bankGoalAssets,
       monthlySip: effective,
+      monthlySavingsCapacity: savingsCapacity,
+      explicitSip: monthlySip,
       annualReturnPct: investmentReturn,
       annualSipStepUpPct: 0,
       pf: {
@@ -53,11 +57,12 @@ export function useGoalProjection(): GoalProjectionWithInputs {
     });
 
     const finalRow = series[series.length - 1];
-    const expectedCorpus = finalRow?.endingBalance ?? investedAmount + pfBalance;
-    const investedCorpus = finalRow?.investedBalance ?? investedAmount;
+    const expectedCorpus = finalRow?.endingBalance ?? goalProjectionAssets;
+    const investedCorpus = finalRow?.investedBalance ?? (investedGoalAssets + bankGoalAssets);
     const pfCorpus = finalRow?.pfBalance ?? pfBalance;
     const shortfall = Math.max(0, targetAmount - expectedCorpus);
     const ratioPct = targetAmount > 0 ? (expectedCorpus / targetAmount) * 100 : 100;
+    const totalNonPfGoalAssets = investedGoalAssets + bankGoalAssets;
 
     return {
       expectedCorpus,
@@ -65,13 +70,15 @@ export function useGoalProjection(): GoalProjectionWithInputs {
       pfCorpus,
       targetAmount,
       shortfall,
-      percentComplete: targetAmount > 0 ? (investedAmount / targetAmount) * 100 : 0,
+      percentComplete: targetAmount > 0 ? (goalProjectionAssets / targetAmount) * 100 : 0,
       status: goalStatusFromRatio(ratioPct),
-      investedAmount,
+      investedAmount: totalNonPfGoalAssets,
       effectiveMonthlyContribution: effective,
     };
   }, [
     goalProjectionAssets,
+    investedGoalAssets,
+    bankGoalAssets,
     epfAccount,
     liabilities,
     monthlyIncome,
